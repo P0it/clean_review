@@ -1,0 +1,9 @@
+{
+  "id": "restaurant",
+  "label": "식당·맛집",
+  "enabledByDefault": true,
+  "platforms": ["리뷰노트", "디너의여왕", "레뷰", "강남맛집", "미블"],
+  "honestyKeywords": ["웨이팅", "주차", "재방문", "아쉬운", "비싼편", "불친절"],
+  "hypeKeywords": ["인생맛집", "강력추천", "찐맛집", "안가면후회"],
+  "weights": { "honestyBonus": 1.5, "hypePenalty": 1.0 }
+}
