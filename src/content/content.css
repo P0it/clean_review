@@ -1,0 +1,22 @@
+/* 주입 요소 최소 스타일. 실제 뱃지/패널은 Shadow DOM 내부에서 격리 렌더된다. */
+[data-clr-badge] {
+  all: initial;
+  display: block;
+}
+[data-clr-blur] {
+  user-select: none;
+}
+.clr-serp-summary {
+  font-family: -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  font-size: 13px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: #f6f8fa;
+  color: #1f2328;
+}
+.clr-serp-summary button {
+  margin-left: 8px;
+  cursor: pointer;
+}
