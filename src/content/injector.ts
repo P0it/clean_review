@@ -51,25 +51,34 @@ function ensureHost(card: HTMLElement): HTMLElement {
   return host;
 }
 
-/** 중립(회색) 칩 HTML — 판정이 아닌 상태 표시(분석 중 / 카페글 등). */
-function neutralChipHtml(label: string, marker = ''): string {
+/** 중립(회색) 칩 HTML — 판정이 아닌 상태 표시(분석 중 / 카페글 등).
+ *  spinner=true면 verdict 앞에 회전 스피너를 띄워 '분석 중'을 한눈에 인지시킨다. */
+function neutralChipHtml(label: string, marker = '', spinner = false): string {
   return `
     <style>
       :host { all: initial; }
       .chip{
         all: initial;
         font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-        display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
-        padding:5px 10px; border-radius:9px; font-size:12px; line-height:1;
-        background:#fff; border:1px solid #E5E8EB; border-left:3px solid #c4ccd4;
-        box-shadow:0 2px 8px rgba(0,0,0,.16);
+        display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+        padding:8px 13px; border-radius:11px; font-size:14px; line-height:1;
+        background:#fff; border:1px solid #E5E8EB; border-left:4px solid #c4ccd4;
+        box-shadow:0 3px 12px rgba(0,0,0,.20);
       }
-      .brand{ color:#8b95a1; font-size:10px; font-weight:800; letter-spacing:-.3px; }
-      .sep{ width:1px; height:11px; background:#E5E8EB; }
+      .brand{ color:#8b95a1; font-size:11px; font-weight:800; letter-spacing:-.3px; }
+      .sep{ width:1px; height:13px; background:#E5E8EB; }
       .verdict{ color:#8b95a1; font-weight:800; }
+      .spin{
+        width:13px; height:13px; box-sizing:border-box; border-radius:50%;
+        border:2px solid #E5E8EB; border-top-color:#3182f6;
+        animation:clr-spin .7s linear infinite;
+      }
+      @keyframes clr-spin{ to{ transform:rotate(360deg); } }
     </style>
     <span class="chip" ${marker}>
-      <span class="brand">🖌 클린리뷰</span><span class="sep"></span><span class="verdict">${label}</span>
+      <span class="brand">🖌 클린리뷰</span><span class="sep"></span>${
+        spinner ? '<span class="spin"></span>' : ''
+      }<span class="verdict">${label}</span>
     </span>`;
 }
 
@@ -78,7 +87,7 @@ export function markPending(card: HTMLElement): void {
   const host = ensureHost(card);
   const shadow = host.shadowRoot!;
   if (shadow.querySelector('[data-clr-pending]')) return;
-  shadow.innerHTML = neutralChipHtml('분석 중…', 'data-clr-pending');
+  shadow.innerHTML = neutralChipHtml('분석 중…', 'data-clr-pending', true);
 }
 
 /** 분석 비대상(카페 등) 출처를 명시하는 중립 칩. 협찬/내돈내산 판정이 아님. */
@@ -105,15 +114,15 @@ function renderChip(host: HTMLElement, result: AnalysisResult): void {
       .chip{
         all: initial;
         font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-        display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
-        padding:5px 10px; border-radius:9px; font-size:12px; line-height:1;
-        background:#fff; border:1px solid #E5E8EB; border-left:3px solid ${m.fg};
-        cursor:pointer; user-select:none; box-shadow:0 2px 8px rgba(0,0,0,.16);
+        display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+        padding:8px 13px; border-radius:11px; font-size:14px; line-height:1;
+        background:#fff; border:1px solid #E5E8EB; border-left:4px solid ${m.fg};
+        cursor:pointer; user-select:none; box-shadow:0 3px 12px rgba(0,0,0,.20);
       }
-      .chip:hover{ box-shadow:0 3px 12px rgba(0,0,0,.22); }
-      .brand{ color:#8b95a1; font-size:10px; font-weight:800; letter-spacing:-.3px; }
-      .sep{ width:1px; height:11px; background:#E5E8EB; }
-      .dot{ width:7px; height:7px; border-radius:50%; background:${m.fg}; }
+      .chip:hover{ box-shadow:0 4px 16px rgba(0,0,0,.26); }
+      .brand{ color:#8b95a1; font-size:11px; font-weight:800; letter-spacing:-.3px; }
+      .sep{ width:1px; height:13px; background:#E5E8EB; }
+      .dot{ width:9px; height:9px; border-radius:50%; background:${m.fg}; }
       .verdict{ color:${m.fg}; font-weight:800; }
       .panel{
         display:none; margin-top:6px; width:260px; max-width:70vw;
