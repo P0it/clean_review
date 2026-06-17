@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>클린리뷰</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="bar">
+        <div class="brand">
+          <span class="logo">🧹</span>
+          <h1>클린리뷰</h1>
+        </div>
+        <button class="switch" id="power" role="switch" aria-checked="true">
+          <span class="knob"></span>
+        </button>
+      </header>
+
+      <section class="card">
+        <p class="card-title">표시 방식</p>
+        <div class="seg" id="mode" role="tablist">
+          <button data-mode="BADGE" role="tab">배지</button>
+          <button data-mode="BLUR" role="tab">흐리게</button>
+          <button data-mode="HIDE" role="tab">숨기기</button>
+        </div>
+        <p class="hint" id="hint"></p>
+      </section>
+
+      <p class="foot">모든 분석은 브라우저 안에서 완결돼요. 결과는 ‘정황·추정’입니다.</p>
+    </div>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
