@@ -1,0 +1,21 @@
+{
+  "name": "cleanreview",
+  "version": "0.1.0",
+  "description": "클린리뷰 — 네이버 블로그 대가성 리뷰 탐지 브라우저 확장앱 (비용 0원 / 완전 클라이언트)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.26",
+    "@types/chrome": "^0.0.268",
+    "@types/node": "^25.9.3",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.11",
+    "vitest": "^1.6.0"
+  }
+}
