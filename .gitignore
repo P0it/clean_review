@@ -3,3 +3,6 @@ dist/
 *.log
 .DS_Store
 .vite/
+
+# 배포용 zip (릴리즈에 첨부, 저장소에는 커밋하지 않음)
+clean-review-v*.zip
