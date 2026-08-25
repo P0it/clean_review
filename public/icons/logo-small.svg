@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="tileS" x1="0.05" y1="0.05" x2="0.95" y2="0.95">
+      <stop offset="0"    stop-color="#8FEAFF"/>
+      <stop offset="0.34" stop-color="#C3B4FF"/>
+      <stop offset="0.66" stop-color="#FFB3E0"/>
+      <stop offset="1"    stop-color="#FFE0A8"/>
+    </linearGradient>
+    <linearGradient id="paneS" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0"   stop-color="#3A4A9E" stop-opacity="0.80"/>
+      <stop offset="0.5" stop-color="#3E2F80" stop-opacity="0.84"/>
+      <stop offset="1"   stop-color="#6B2872" stop-opacity="0.80"/>
+    </linearGradient>
+    <clipPath id="clipS"><rect x="0" y="0" width="512" height="512" rx="108" ry="108"/></clipPath>
+  </defs>
+  <g clip-path="url(#clipS)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#tileS)"/>
+    <path d="M 172 116 H 340 A 66 66 0 0 1 406 182 V 278 A 66 66 0 0 1 340 344
+             H 254 L 150 424 L 188 344 H 172 A 66 66 0 0 1 106 278 V 182
+             A 66 66 0 0 1 172 116 Z"
+          fill="url(#paneS)"/>
+    <path d="M 172 230 L 224 282 L 340 166"
+          fill="none" stroke="#FFFFFF" stroke-width="48"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

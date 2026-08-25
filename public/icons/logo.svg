@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- 홀로그램 스펙트럼 -->
+    <linearGradient id="holo" x1="0.05" y1="0.1" x2="0.95" y2="0.9">
+      <stop offset="0"    stop-color="#6EE7FF"/>
+      <stop offset="0.22" stop-color="#8BB4FF"/>
+      <stop offset="0.42" stop-color="#C99BFF"/>
+      <stop offset="0.60" stop-color="#FF9BD8"/>
+      <stop offset="0.78" stop-color="#FFD79A"/>
+      <stop offset="1"    stop-color="#9BFFDC"/>
+    </linearGradient>
+
+    <linearGradient id="holoRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0"    stop-color="#BFFAFF" stop-opacity="0.98"/>
+      <stop offset="0.28" stop-color="#D9C4FF" stop-opacity="0.72"/>
+      <stop offset="0.52" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="0.74" stop-color="#FFC9EC" stop-opacity="0.78"/>
+      <stop offset="1"    stop-color="#CFFFF0" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <linearGradient id="tileRim" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0"    stop-color="#E6FCFF" stop-opacity="0.95"/>
+      <stop offset="0.3"  stop-color="#CBB6FF" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.8"  stop-color="#FFC2E8" stop-opacity="0.6"/>
+      <stop offset="1"    stop-color="#D6FFF2" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <!-- 유리 자체의 아주 옅은 밀도 -->
+    <linearGradient id="pane" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0"   stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.5" stop-color="#CFE4FF" stop-opacity="0.07"/>
+      <stop offset="1"   stop-color="#7C93B8" stop-opacity="0.13"/>
+    </linearGradient>
+
+    <linearGradient id="rod" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0.94"/>
+      <stop offset="0.5"  stop-color="#EAF2FF" stop-opacity="0.74"/>
+      <stop offset="1"    stop-color="#F4E4FF" stop-opacity="0.66"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0"   stop-color="#1B4FA8"/>
+      <stop offset="0.5" stop-color="#4B2E9E"/>
+      <stop offset="1"   stop-color="#8A2472"/>
+    </linearGradient>
+
+    <linearGradient id="bubblePane" x1="0.15" y1="0.05" x2="0.85" y2="1">
+      <stop offset="0"   stop-color="#39499A" stop-opacity="0.34"/>
+      <stop offset="0.45" stop-color="#3C2E7A" stop-opacity="0.42"/>
+      <stop offset="1"   stop-color="#68276F" stop-opacity="0.38"/>
+    </linearGradient>
+
+    <linearGradient id="sheen" x1="0.1" y1="0" x2="0.4" y2="0.9">
+      <stop offset="0"    stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="0.3"  stop-color="#FFFFFF" stop-opacity="0.03"/>
+      <stop offset="1"    stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="blobBlur" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="50"/>
+    </filter>
+    <filter id="specBlur" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="lift" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="14" stdDeviation="22" flood-color="#1B2340" flood-opacity="0.38"/>
+    </filter>
+    <filter id="rodLift" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="13" flood-color="#0E1433" flood-opacity="0.55"/>
+    </filter>
+
+    <clipPath id="tileClip">
+      <rect x="0" y="0" width="512" height="512" rx="118" ry="118"/>
+    </clipPath>
+
+    <path id="bubble"
+          d="M 180 118
+             H 332
+             A 66 66 0 0 1 398 184
+             V 280
+             A 66 66 0 0 1 332 346
+             H 278
+             L 166 418
+             L 208 346
+             H 180
+             A 66 66 0 0 1 114 280
+             V 184
+             A 66 66 0 0 1 180 118
+             Z"/>
+    <clipPath id="bubbleClip"><use href="#bubble"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tileClip)">
+    <!-- 맑은 유리판 -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#pane)"/>
+
+    <!-- 유리 안에서 갈라지는 빛 (홀로그램) -->
+    <g filter="url(#blobBlur)" style="mix-blend-mode:screen">
+      <circle cx="66"  cy="86"  r="150" fill="#39D9FF" opacity="0.80"/>
+      <circle cx="452" cy="52"  r="132" fill="#B47CFF" opacity="0.72"/>
+      <circle cx="486" cy="330" r="150" fill="#FF6FC2" opacity="0.66"/>
+      <circle cx="290" cy="500" r="160" fill="#FFC46B" opacity="0.58"/>
+      <circle cx="52"  cy="452" r="146" fill="#4BFFC0" opacity="0.66"/>
+    </g>
+
+    <!-- 스펙트럼 한 겹 더 -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#holo)"
+          opacity="0.46" style="mix-blend-mode:screen"/>
+
+    <!-- 유리 안의 굴절선 -->
+    <g style="mix-blend-mode:screen" opacity="0.5">
+      <path d="M -40 300 L 300 -40 L 372 -40 L 32 300 Z" fill="#FFFFFF" opacity="0.16"/>
+      <path d="M 120 552 L 552 120 L 552 176 L 176 552 Z" fill="#CFF6FF" opacity="0.13"/>
+    </g>
+
+    <!-- 말풍선: 더 맑은 유리 -->
+    <g filter="url(#lift)">
+      <use href="#bubble" fill="url(#bubblePane)"/>
+    </g>
+    <g clip-path="url(#bubbleClip)">
+      <rect x="100" y="104" width="312" height="330" fill="url(#holo)"
+            opacity="0.34" style="mix-blend-mode:screen"/>
+    </g>
+    <g clip-path="url(#bubbleClip)" filter="url(#specBlur)">
+      <ellipse cx="188" cy="110" rx="205" ry="92" fill="#FFFFFF" opacity="0.22"/>
+    </g>
+    <use href="#bubble" fill="none" stroke="url(#holoRim)" stroke-width="7"/>
+
+    <!-- 체크: 유리 막대 — 모서리에만 빛과 그늘 -->
+    <g filter="url(#rodLift)">
+      <path d="M 176 238 L 226 288 L 336 172"
+            fill="none" stroke="url(#rod)" stroke-width="42"
+            stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 196 254 L 230 300 L 336 188"
+            fill="none" stroke="#141B3F" stroke-opacity="0.34" stroke-width="5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 176 227 L 222 275 L 320 170"
+            fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="5.5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- 타일 광택 + 무지개 테두리 -->
+    <rect x="0" y="0" width="512" height="512" rx="118" ry="118" fill="url(#sheen)"/>
+    <rect x="3" y="3" width="506" height="506" rx="116" ry="116"
+          fill="none" stroke="url(#tileRim)" stroke-width="6"/>
+  </g>
+</svg>
