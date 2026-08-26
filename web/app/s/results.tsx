@@ -53,7 +53,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   const [exhausted, setExhausted] = useState(false);
   const [hide, setHide] = useState(false);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const [open, setOpen] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(false);
   const [hfocus, setHfocus] = useState(false);
   const abort = useRef<AbortController | null>(null);
@@ -128,7 +127,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     setItems(null);
     setVerdicts({});
     setRevealed({});
-    setOpen(null);
     setNextStart(1);
     setExhausted(false);
     void loadPage(1, ac.signal, true);
@@ -171,10 +169,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
       router.push(`/s?q=${encodeURIComponent(nextQ)}&sort=${nextSort}`),
     [router],
   );
-
-  const openItem = open ? items?.find((i) => i.logNo === open) : null;
-  const openVerdict = open ? verdicts[open] : undefined;
-  const sheet = !!(openItem && narrow);
 
   return (
     <div style={{ minHeight: '100vh', paddingBottom: 96 }}>
@@ -328,8 +322,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             <button
               onClick={() => {
                 setHide((v) => !v);
-                setOpen(null);
-              }}
+                          }}
               aria-label="협찬 숨기기"
               style={{
                 flex: 'none',
@@ -445,7 +438,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
           const label = labelOf(v);
           const isRevealed = !!revealed[it.logNo];
           const dim = !!label && !isRevealed;
-          const isOpen = open === it.logNo;
 
           return (
             <div
@@ -454,10 +446,8 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             >
               <div
                 onClick={() => {
-                  // 가려진 줄은 어디를 눌러도 결과가 같다 — 펼치고 이유까지 보여 준다.
-                  if (!dim) return;
-                  setRevealed((p) => ({ ...p, [it.logNo]: true }));
-                  setOpen(it.logNo);
+                  // 가려진 줄은 어디를 눌러도 같은 결과 — 흐림이 풀리고 업체가 드러난다.
+                  if (dim) setRevealed((p) => ({ ...p, [it.logNo]: true }));
                 }}
                 style={{
                   display: 'flex',
@@ -532,77 +522,13 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                       </div>
                     </div>
 
-                    {label && !dim && (
-                      <div
-                        style={{
-                          flex: 'none',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          paddingLeft: 4,
-                        }}
-                      >
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpen(isOpen ? null : it.logNo);
-                          }}
-                          style={{
-                            minHeight: 44,
-                            padding: 0,
-                            border: 0,
-                            background: 'transparent',
-                            cursor: 'pointer',
-                            fontSize: 13,
-                            fontWeight: 600,
-                            letterSpacing: '-0.01em',
-                            color: isOpen ? 'var(--fg)' : 'var(--fg-3)',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {label}
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setRevealed((p) => ({ ...p, [it.logNo]: false }));
-                            setOpen(null);
-                          }}
-                          style={{
-                            minHeight: 44,
-                            padding: 0,
-                            border: 0,
-                            background: 'transparent',
-                            cursor: 'pointer',
-                            fontSize: 13,
-                            fontWeight: 500,
-                            letterSpacing: '-0.01em',
-                            color: 'var(--fg-4)',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          가리기
-                        </button>
-                      </div>
-                    )}
                   </div>
 
-                  {isOpen && !narrow && v && (
-                    <div
-                      style={{
-                        margin: '12px 0 2px',
-                        paddingLeft: 14,
-                        borderLeft: '1px solid var(--line-strong)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 7,
-                      }}
-                    >
-                      <ReasonList reasons={v.reasons} label={label} />
-                      <div style={{ marginTop: 3, fontSize: 11, fontWeight: 500, color: 'var(--fg-4)' }}>
-                        글에 남아 있는 흔적을 그대로 옮겼습니다.
-                      </div>
-                    </div>
+                  {!dim && v && v.reasons.length > 0 && (
+                    <RevealedStrip
+                      reasons={v.reasons}
+                      onHide={() => setRevealed((p) => ({ ...p, [it.logNo]: false }))}
+                    />
                   )}
                 </div>
               </div>
@@ -623,7 +549,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                     onClick={(e) => {
                       e.stopPropagation();
                       setRevealed((p) => ({ ...p, [it.logNo]: true }));
-                      setOpen(it.logNo);
                     }}
                     style={{
                       pointerEvents: 'auto',
@@ -703,172 +628,81 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
         </div>
       </div>
 
-      {/* 모바일 — 근거는 하단 시트로 */}
-      {sheet && openVerdict && (
-        <div
-          onClick={() => setOpen(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 40,
-            background: 'rgba(0,0,0,0.45)',
-            display: 'flex',
-            alignItems: 'flex-end',
-          }}
-        >
-          <div
-            className="cr-sheet"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              background: '#fff',
-              borderRadius: '16px 16px 0 0',
-              padding: '24px 24px 32px',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <ReasonList reasons={openVerdict.reasons} label={labelOf(openVerdict)} big />
-            </div>
-            <div style={{ marginTop: 18, fontSize: 12, fontWeight: 500, color: 'var(--fg-4)' }}>
-              글에 남아 있는 흔적을 그대로 옮겼습니다.
-            </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 24 }}>
-              <button
-                onClick={() => {
-                  if (openItem) setRevealed((p) => ({ ...p, [openItem.logNo]: false }));
-                  setOpen(null);
-                }}
-                style={{
-                  flex: 1,
-                  height: 48,
-                  border: '1px solid var(--line-strong)',
-                  borderRadius: 9999,
-                  background: 'transparent',
-                  cursor: 'pointer',
-                  fontSize: 15,
-                  fontWeight: 600,
-                  letterSpacing: '-0.01em',
-                  color: 'var(--fg-3)',
-                }}
-              >
-                다시 가리기
-              </button>
-              <button
-                onClick={() => setOpen(null)}
-                style={{
-                  flex: 1,
-                  height: 48,
-                  border: 0,
-                  borderRadius: 9999,
-                  background: 'var(--line)',
-                  cursor: 'pointer',
-                  fontSize: 15,
-                  fontWeight: 600,
-                  letterSpacing: '-0.01em',
-                  color: 'var(--fg)',
-                }}
-              >
-                닫기
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
 /**
- * 근거 — 체험단 업체는 알약으로 묶고, 나머지는 한 줄씩.
- * 점수는 보여 주지 않는다. 사용자가 100점 만점의 기준을 알 길이 없다.
+ * 흐림을 풀면 나오는 줄 — 걸린 업체와 '다시 가리기' 뿐이다.
+ *
+ * 접었다 폈다 하는 패널을 뒀더니 한 번에 하나만 열려서, 두 번째를 열면
+ * 첫 번째가 닫히는데 흐림은 풀린 채로 남아 상태가 어긋났다. 펼침 자체를
+ * 없애니 줄마다 상태가 독립적이 된다.
  */
-function ReasonList({
-  reasons,
-  label,
-  big,
-}: {
-  reasons: Reason[];
-  label: string | null;
-  big?: boolean;
-}) {
-  const platforms = reasons.filter((r) => r.kind === 'platform');
-  const notes = reasons.filter((r) => r.kind !== 'platform');
-
+function RevealedStrip({ reasons, onHide }: { reasons: Reason[]; onHide: () => void }) {
+  const ordered = [
+    ...reasons.filter((r) => r.kind === 'platform'),
+    ...reasons.filter((r) => r.kind !== 'platform'),
+  ];
   return (
-    <>
-      <div
+    <div
+      style={{
+        marginTop: 12,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        flexWrap: 'wrap',
+      }}
+    >
+      {ordered.map((r) => (
+        <span
+          key={r.subject}
+          title={r.why}
+          style={{
+            height: 27,
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '0 11px',
+            borderRadius: 9999,
+            border: '1px solid var(--line-strong)',
+            fontSize: 13,
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
+            color: 'var(--fg)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {r.subject}
+        </span>
+      ))}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onHide();
+        }}
+        aria-label="다시 가리기"
+        title="다시 가리기"
         style={{
-          fontSize: big ? 15 : 12.5,
-          fontWeight: 700,
-          letterSpacing: '-0.01em',
-          color: 'var(--fg)',
+          width: 32,
+          height: 32,
+          display: 'grid',
+          placeItems: 'center',
+          border: 0,
+          borderRadius: 9999,
+          background: 'transparent',
+          cursor: 'pointer',
+          color: 'var(--fg-4)',
         }}
       >
-        {label}
-      </div>
-
-      {platforms.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
-          {platforms.map((r) => (
-            <span
-              key={r.subject}
-              title={r.why}
-              style={{
-                height: big ? 30 : 27,
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '0 11px',
-                borderRadius: 9999,
-                border: '1px solid var(--line-strong)',
-                fontSize: big ? 14 : 13,
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
-                color: 'var(--fg)',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {r.subject}
-            </span>
-          ))}
-          <span
-            style={{
-              alignSelf: 'center',
-              fontSize: big ? 13 : 12.5,
-              letterSpacing: '-0.01em',
-              color: 'var(--fg-3)',
-            }}
-          >
-            {platforms[0].why}
-          </span>
-        </div>
-      )}
-
-      {notes.map((r) => (
-        <div key={r.subject}>
-          <div
-            style={{
-              fontSize: big ? 15 : 14,
-              fontWeight: 600,
-              letterSpacing: '-0.02em',
-              color: 'var(--fg)',
-            }}
-          >
-            {r.subject}
-          </div>
-          <div
-            style={{
-              marginTop: 2,
-              fontSize: big ? 13 : 12.5,
-              lineHeight: 1.5,
-              letterSpacing: '-0.01em',
-              color: 'var(--fg-3)',
-            }}
-          >
-            {r.why}
-          </div>
-        </div>
-      ))}
-    </>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M3 3l18 18" />
+          <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+          <path d="M9.4 5.2A9.5 9.5 0 0112 5c5 0 9 4.5 9 7 0 .9-.6 2.1-1.6 3.3" />
+          <path d="M6.2 6.7C4 8.1 3 10.2 3 12c0 2.5 4 7 9 7 1.5 0 2.8-.4 4-1" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
