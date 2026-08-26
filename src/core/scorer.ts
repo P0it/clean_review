@@ -47,5 +47,14 @@ export function computeScore(
   }
 
   score = clamp(Math.round(score), 0, 100);
+
+  // 확정 신호(명시 표기·플랫폼명·플랫폼 도메인·배너 해시)가 있으면 솔직함·균형
+  // 가점으로 등급이 완화되지 않게 막는다. 협찬글을 성의 있게 썼다고 해서 협찬이
+  // 아닌 게 되지는 않는다. 이 뚜껑이 없으면 확정 건의 절반 이상이 YELLOW 로
+  // 내려앉는다(실측 160건 중 94건).
+  if (s1.hardFlag || s2a.hashHit) {
+    score = Math.min(score, w.yellowThreshold - 1);
+  }
+
   return { score, grade: gradeFromScore(score, w), evidence };
 }

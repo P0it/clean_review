@@ -16,13 +16,13 @@ interface Item {
 }
 
 interface Reason {
+  kind: 'platform' | 'note';
   subject: string;
   why: string;
 }
 
 interface Verdict {
   grade: 'GREEN' | 'YELLOW' | 'RED' | null;
-  score: number;
   reasons: Reason[];
   confirmed: boolean;
   thumb: string;
@@ -562,41 +562,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                         gap: 7,
                       }}
                     >
-                      <div
-                        style={{
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          letterSpacing: '-0.01em',
-                          color: 'var(--fg)',
-                        }}
-                      >
-                        {label} · 신뢰도 {v.score}점
-                      </div>
-                      {v.reasons.map((r, k) => (
-                        <div key={k}>
-                          <div
-                            style={{
-                              fontSize: 15,
-                              fontWeight: 700,
-                              letterSpacing: '-0.02em',
-                              color: 'var(--fg)',
-                            }}
-                          >
-                            {r.subject}
-                          </div>
-                          <div
-                            style={{
-                              marginTop: 2,
-                              fontSize: 12.5,
-                              lineHeight: 1.5,
-                              letterSpacing: '-0.01em',
-                              color: 'var(--fg-3)',
-                            }}
-                          >
-                            {r.why}
-                          </div>
-                        </div>
-                      ))}
+                      <ReasonList reasons={v.reasons} label={label} />
                       <div style={{ marginTop: 3, fontSize: 11, fontWeight: 500, color: 'var(--fg-4)' }}>
                         대가성 &lsquo;정황·추정&rsquo;일 뿐 단정이 아닙니다.
                       </div>
@@ -721,28 +687,8 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
               padding: '24px 24px 32px',
             }}
           >
-            <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em' }}>
-              {labelOf(openVerdict)} · 신뢰도 {openVerdict.score}점
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 16 }}>
-              {openVerdict.reasons.map((r, k) => (
-                <div key={k}>
-                  <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em' }}>
-                    {r.subject}
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 3,
-                      fontSize: 13,
-                      lineHeight: 1.5,
-                      letterSpacing: '-0.01em',
-                      color: 'var(--fg-3)',
-                    }}
-                  >
-                    {r.why}
-                  </div>
-                </div>
-              ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <ReasonList reasons={openVerdict.reasons} label={labelOf(openVerdict)} big />
             </div>
             <div style={{ marginTop: 18, fontSize: 12, fontWeight: 500, color: 'var(--fg-4)' }}>
               대가성 &lsquo;정황·추정&rsquo;일 뿐 단정이 아닙니다.
@@ -769,6 +715,100 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * 근거 — 체험단 업체는 알약으로 묶고, 나머지는 한 줄씩.
+ * 점수는 보여 주지 않는다. 사용자가 100점 만점의 기준을 알 길이 없다.
+ */
+function ReasonList({
+  reasons,
+  label,
+  big,
+}: {
+  reasons: Reason[];
+  label: string | null;
+  big?: boolean;
+}) {
+  const platforms = reasons.filter((r) => r.kind === 'platform');
+  const notes = reasons.filter((r) => r.kind !== 'platform');
+
+  return (
+    <>
+      <div
+        style={{
+          fontSize: big ? 15 : 12.5,
+          fontWeight: 700,
+          letterSpacing: '-0.01em',
+          color: 'var(--fg)',
+        }}
+      >
+        {label}
+      </div>
+
+      {platforms.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+          {platforms.map((r) => (
+            <span
+              key={r.subject}
+              title={r.why}
+              style={{
+                height: big ? 30 : 27,
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '0 11px',
+                borderRadius: 9999,
+                border: '1px solid var(--line-strong)',
+                fontSize: big ? 14 : 13,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--fg)',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {r.subject}
+            </span>
+          ))}
+          <span
+            style={{
+              alignSelf: 'center',
+              fontSize: big ? 13 : 12.5,
+              letterSpacing: '-0.01em',
+              color: 'var(--fg-3)',
+            }}
+          >
+            {platforms[0].why}
+          </span>
+        </div>
+      )}
+
+      {notes.map((r) => (
+        <div key={r.subject}>
+          <div
+            style={{
+              fontSize: big ? 15 : 14,
+              fontWeight: 600,
+              letterSpacing: '-0.02em',
+              color: 'var(--fg)',
+            }}
+          >
+            {r.subject}
+          </div>
+          <div
+            style={{
+              marginTop: 2,
+              fontSize: big ? 13 : 12.5,
+              lineHeight: 1.5,
+              letterSpacing: '-0.01em',
+              color: 'var(--fg-3)',
+            }}
+          >
+            {r.why}
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
 
