@@ -41,6 +41,7 @@ function labelOf(v: Verdict | undefined): string | null {
 
 const BATCH = 4; // 네이버에 한꺼번에 몰지 않는다
 const PAGE = 30; // SERP 한 페이지
+const LOADING_TEXT = '협찬 여부를 확인하고 있습니다';
 const MAX_START = 151; // 5페이지(150건)까지만. 그 뒤는 관련도가 급격히 떨어진다
 
 export function Results({ query, sort }: { query: string; sort: Sort }) {
@@ -57,8 +58,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   const [hfocus, setHfocus] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const itemsRef = useRef<Item[]>([]);
-  // 진짜 진행 개수. 4건씩 끊어 받으므로 배치가 끝날 때마다 올라간다.
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
     const onResize = () => setNarrow(window.innerWidth < 640);
@@ -68,11 +67,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   }, []);
 
   /** 판정을 4건씩 끊어 받아 모아서 돌려준다. 네이버에 한꺼번에 몰지 않는다. */
-  const runVerdicts = useCallback(async (
-    list: Item[],
-    signal: AbortSignal,
-    onProgress?: (done: number, total: number) => void,
-  ) => {
+  const runVerdicts = useCallback(async (list: Item[], signal: AbortSignal) => {
     const acc: Record<string, Verdict> = {};
     for (let i = 0; i < list.length; i += BATCH) {
       const got = await Promise.all(
@@ -90,7 +85,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
       );
       if (signal.aborted) return acc;
       for (const g of got) if (g) acc[g[0]] = g[1];
-      onProgress?.(Math.min(i + BATCH, list.length), list.length);
     }
     return acc;
   }, []);
@@ -112,15 +106,11 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
       const seen = new Set(base.map((x) => x.logNo));
       const fresh = (data.items ?? []).filter((x) => !seen.has(x.logNo));
 
-      if (reset) setProgress({ done: 0, total: fresh.length });
-      const got = await runVerdicts(fresh, signal, (done, total) => {
-        if (reset && !signal.aborted) setProgress({ done, total });
-      });
+      const got = await runVerdicts(fresh, signal);
       if (signal.aborted) return;
 
       const next = [...base, ...fresh];
       itemsRef.current = next;
-      setProgress(null);
       setVerdicts((prev) => ({ ...prev, ...got }));
       setItems(next);
       setNextStart(start + PAGE);
@@ -140,7 +130,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     setRevealed({});
     setNextStart(1);
     setExhausted(false);
-    setProgress(null);
     void loadPage(1, ac.signal, true);
     return () => ac.abort();
   }, [query, sort, loadPage]);
@@ -166,17 +155,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
 
   // 좁은 폭에서는 숫자만 남긴다. 이 줄은 어느 폭에서도 잘리면 안 된다.
   const summary = (() => {
-    if (!items) {
-      if (!progress) return '검색 결과를 가져오는 중';
-      const { done, total } = progress;
-      if (total === 0) return '검색 결과를 가져오는 중';
-      if (done === 0) return narrow ? `글 0/${total} 확인 중` : `글을 하나씩 열어 보는 중 · 0/${total}`;
-      if (done < total)
-        return narrow
-          ? `글 ${done}/${total} 확인 중`
-          : `협찬 흔적을 찾는 중 · ${done}/${total}`;
-      return narrow ? '정리하는 중' : '결과를 정리하는 중';
-    }
+    if (!items) return LOADING_TEXT;
     if (items.length === 0) return '검색 결과가 없습니다';
     const n = items.length;
     const f = flagged.length;
@@ -312,7 +291,6 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             }}
           >
             <div
-              className={items ? undefined : 'sweep-text'}
               style={{
                 fontSize: 14,
                 fontWeight: 500,
@@ -322,7 +300,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                 overflowWrap: 'anywhere',
               }}
             >
-              {summary}
+              {items ? summary : <Glimmer text={summary} />}
               {hide && flagged.length > 0 && (
                 <button
                   onClick={() => setHide(false)}
@@ -661,6 +639,22 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
       </div>
 
     </div>
+  );
+}
+
+/**
+ * 글자 하나씩 시차를 줘 파도처럼 반짝이게 한다.
+ * 스크린리더에는 문장 한 번만 읽히도록 조각들은 숨긴다.
+ */
+function Glimmer({ text }: { text: string }) {
+  return (
+    <span className="glimmer" role="status" aria-label={text}>
+      {Array.from(text).map((ch, i) => (
+        <span key={i} aria-hidden style={{ animationDelay: `${i * 55}ms` }}>
+          {ch === ' ' ? '\u00A0' : ch}
+        </span>
+      ))}
+    </span>
   );
 }
 
