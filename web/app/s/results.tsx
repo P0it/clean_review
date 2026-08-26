@@ -22,19 +22,21 @@ interface Reason {
 }
 
 interface Verdict {
-  grade: 'GREEN' | 'YELLOW' | 'RED' | null;
+  sponsored: boolean;
   reasons: Reason[];
-  confirmed: boolean;
   thumb: string;
   title: string;
   excerpt: string;
 }
 
-/** 등급 → 사용자에게 보이는 한 단어. GREEN 은 아무것도 붙이지 않는다. */
+/**
+ * 판정은 예/아니오 하나다. 아는 체험단 업체의 흔적이 글에 있는가.
+ * 등급을 셋으로 나눠 봤지만 실측에서 '의심'은 0건이었다 — 점수로만 걸린
+ * 글이 하나도 없었기 때문이다. 흔적이 없으면 아무 표시도 하지 않는다.
+ */
+const LABEL = '협찬';
 function labelOf(v: Verdict | undefined): string | null {
-  if (!v || !v.grade || v.grade === 'GREEN') return null;
-  if (v.grade === 'YELLOW') return '협찬 의심';
-  return v.confirmed ? '협찬' : '협찬 정황';
+  return v?.sponsored ? LABEL : null;
 }
 
 const BATCH = 4; // 네이버에 한꺼번에 몰지 않는다
@@ -153,9 +155,9 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     if (items.length === 0) return '검색 결과가 없습니다';
     const n = items.length;
     const f = flagged.length;
-    if (pending) return narrow ? `${n}건 중 ${f}건 협찬 · 판정 중` : `${n}건 중 ${f}건이 협찬으로 보입니다 · 판정 중`;
+    if (pending) return narrow ? `${n}건 중 ${f}건 협찬 · 확인 중` : `${n}건 중 ${f}건에서 협찬 흔적 확인 · 확인 중`;
     if (hide) return `협찬 ${f}건을 숨겼습니다`;
-    return narrow ? `${n}건 중 ${f}건 협찬` : `${n}건 중 ${f}건이 협찬으로 보입니다`;
+    return narrow ? `${n}건 중 ${f}건 협찬` : `${n}건 중 ${f}건에서 협찬 흔적이 확인됐습니다`;
   })();
 
   const isEmpty =
@@ -415,7 +417,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
               letterSpacing: '-0.02em',
             }}
           >
-            내돈내산으로 볼 만한 글이 없었어요
+            모든 글에서 협찬 흔적이 확인됐어요
           </div>
         )}
         {items?.length === 0 && (
@@ -564,7 +566,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                     >
                       <ReasonList reasons={v.reasons} label={label} />
                       <div style={{ marginTop: 3, fontSize: 11, fontWeight: 500, color: 'var(--fg-4)' }}>
-                        대가성 &lsquo;정황·추정&rsquo;일 뿐 단정이 아닙니다.
+                        글에 남아 있는 흔적을 그대로 옮겼습니다.
                       </div>
                     </div>
                   )}
@@ -660,7 +662,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             letterSpacing: '-0.01em',
           }}
         >
-          결과는 공개된 글에서 읽어낸 정황·추정이며 단정이 아닙니다.
+          표시가 없다고 협찬이 아닌 것은 아닙니다. 확인된 흔적만 표시합니다.
         </div>
       </div>
 
@@ -691,7 +693,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
               <ReasonList reasons={openVerdict.reasons} label={labelOf(openVerdict)} big />
             </div>
             <div style={{ marginTop: 18, fontSize: 12, fontWeight: 500, color: 'var(--fg-4)' }}>
-              대가성 &lsquo;정황·추정&rsquo;일 뿐 단정이 아닙니다.
+              글에 남아 있는 흔적을 그대로 옮겼습니다.
             </div>
             <button
               onClick={() => setOpen(null)}

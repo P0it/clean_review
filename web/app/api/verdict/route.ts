@@ -67,11 +67,14 @@ export async function GET(req: Request) {
     .filter((r): r is Reason => !!r && !!r.subject)
     .filter((r) => (seen.has(r.subject) ? false : (seen.add(r.subject), true)));
 
+  // 판정은 사실상 불리언이다. 표본 475건 실측에서 점수만으로 걸린 글은 0건,
+  // 걸린 160건은 전부 확정 신호(플랫폼 도메인·이름·배너 해시·명시 표기)였다.
+  // 등급·점수는 내부 진단으로만 남기고 밖으로는 예/아니오만 내보낸다.
   return NextResponse.json({
     logNo,
-    grade: result.grade,
+    sponsored:
+      result.stageResults.stage1.hardFlag || result.stageResults.stage2a.hashHit,
     reasons,
-    confirmed: result.stageResults.stage1.hardFlag || result.stageResults.stage2a.hashHit,
     thumb: post.thumb,
     title: post.title,
     excerpt: post.excerpt,
