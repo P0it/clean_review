@@ -446,14 +446,20 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             >
               <div
                 onClick={() => {
-                  // 가려진 줄은 어디를 눌러도 같은 결과 — 흐림이 풀리고 업체가 드러난다.
-                  if (dim) setRevealed((p) => ({ ...p, [it.logNo]: true }));
+                  // 가려진 줄은 어디를 눌러도 흐림이 풀린다.
+                  if (dim) {
+                    setRevealed((p) => ({ ...p, [it.logNo]: true }));
+                    return;
+                  }
+                  // 풀린 뒤에는 줄 어디를 눌러도 글로 넘어간다. 제목만 링크면
+                  // 썸네일이나 발췌를 눌렀을 때 아무 일도 안 일어나 답답하다.
+                  window.open(it.url, '_blank', 'noopener,noreferrer');
                 }}
                 style={{
                   display: 'flex',
                   gap: 18,
                   padding: '22px 0',
-                  cursor: dim ? 'pointer' : 'default',
+                  cursor: 'pointer',
                   alignItems: 'flex-start',
                 }}
               >
@@ -486,7 +492,10 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                         href={it.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => dim && e.preventDefault()}
+                        onClick={(e) => {
+                          if (dim) e.preventDefault();
+                          e.stopPropagation();
+                        }}
                         style={{
                           fontSize: 16,
                           fontWeight: 600,
@@ -646,12 +655,14 @@ function RevealedStrip({ reasons, onHide }: { reasons: Reason[]; onHide: () => v
   ];
   return (
     <div
+      onClick={(e) => e.stopPropagation()}
       style={{
         marginTop: 12,
         display: 'flex',
         alignItems: 'center',
         gap: 8,
         flexWrap: 'wrap',
+        width: 'fit-content',
       }}
     >
       {ordered.map((r) => (

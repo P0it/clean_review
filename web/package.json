@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "sync-engine": "node scripts/sync-engine.mjs",
-    "prebuild": "node scripts/sync-engine.mjs"
+    "prebuild": "node scripts/sync-engine.mjs",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "next": "^15.5.4",
