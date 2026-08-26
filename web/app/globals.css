@@ -170,3 +170,29 @@ input::placeholder { color: var(--fg-4); }
 @media (prefers-reduced-motion: reduce) {
   .ph-ghost span { animation: none; }
 }
+
+
+/* ── 로딩 문구 — 어두운 글자 위를 빛이 훑고 지나간다 ──
+   이 서비스가 하는 일(닦아 낸다)과 결이 같아 스피너보다 어울린다. */
+.sweep-text {
+  background-image: linear-gradient(
+    100deg,
+    var(--fg-2) 0%,
+    var(--fg-2) 38%,
+    #c9ccd3 50%,
+    var(--fg-2) 62%,
+    var(--fg-2) 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: crTextSweep 1.9s linear infinite;
+}
+@keyframes crTextSweep {
+  from { background-position: 130% 0; }
+  to { background-position: -130% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sweep-text { animation: none; background-image: none; color: var(--fg-2); }
+}
