@@ -1,48 +1,39 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-const INTRO_MS = 2000;
-const INTRO_KEY = 'cr:intro'; // 세션당 한 번만. 검색하고 돌아올 때마다 기다리게 하지 않는다.
+// 새로고침할 때마다 재생한다. 홈은 자주 머무는 화면이 아니라 매번 봐도 괜찮다.
+const INTRO_MS = 2400;
 
-// 메인 — 검색창 하나. 진입하면 워드마크를 두 번 닦고 검색창에 포커스를 준다.
+const PLACEHOLDERS = [
+  '건대 맛집',
+  '성수 카페',
+  '연남동 브런치',
+  '을지로 술집',
+  '한남동 파스타',
+  '망원 디저트',
+  '서촌 한식',
+  '압구정 오마카세',
+];
+const ROTATE_MS = 2800;
+
 export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [focus, setFocus] = useState(false);
   const [intro, setIntro] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [slot, setSlot] = useState(0);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(INTRO_KEY) === '1';
-    } catch {
-      /* 프라이빗 모드 등에서 막히면 그냥 재생한다 */
-    }
-
-    if (seen || reduced) {
-      wake();
-      return;
-    }
-
-    setIntro(true);
-    try {
-      sessionStorage.setItem(INTRO_KEY, '1');
-    } catch {
-      /* 저장 못 해도 동작에는 지장 없다 */
-    }
-    const t = setTimeout(wake, INTRO_MS);
-    return () => clearTimeout(t);
+    if (!reduced) setIntro(true);
   }, []);
 
-  // 포커스 이벤트에만 기대지 않는다 — 창이 활성 상태가 아니면 안 올 수 있다.
-  function wake() {
-    input.current?.focus();
-    setFocus(true);
-  }
+  useEffect(() => {
+    const id = setInterval(() => setSlot((i) => (i + 1) % PLACEHOLDERS.length), ROTATE_MS);
+    return () => clearInterval(id);
+  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +61,6 @@ export default function Home() {
             fontSize: 'clamp(30px, 4.4vw, 40px)',
             letterSpacing: '-0.04em',
             lineHeight: 1.1,
-            justifyItems: 'center',
           }}
         >
           {/* 아래에서 위로 — 최종색 / 중간 톤 / 때 낀 검정 */}
@@ -112,27 +102,32 @@ export default function Home() {
             <circle cx="11" cy="11" r="6.5" />
             <path d="M16 16l4.5 4.5" />
           </svg>
-          <input
-            ref={input}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setFocus(true)}
-            onBlur={() => setFocus(false)}
-            placeholder="건대 맛집"
-            aria-label="검색어"
-            style={{
-              flex: 1,
-              minWidth: 0,
-              border: 0,
-              outline: 'none',
-              background: 'transparent',
-              padding: 0,
-              fontSize: 17,
-              fontWeight: 500,
-              letterSpacing: '-0.015em',
-              color: 'var(--fg)',
-            }}
-          />
+
+          <div className="ph-wrap">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setFocus(true)}
+              onBlur={() => setFocus(false)}
+              aria-label="검색어"
+              style={{
+                border: 0,
+                outline: 'none',
+                background: 'transparent',
+                padding: 0,
+                fontSize: 17,
+                fontWeight: 500,
+                letterSpacing: '-0.015em',
+                color: 'var(--fg)',
+              }}
+            />
+            {/* 네이티브 placeholder 는 애니메이션이 안 되므로 겹쳐 그린다 */}
+            {!query && (
+              <div className="ph-ghost" aria-hidden>
+                <span key={slot}>{PLACEHOLDERS[slot]}</span>
+              </div>
+            )}
+          </div>
         </form>
       </div>
 

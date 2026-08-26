@@ -38,10 +38,13 @@ input::placeholder { color: var(--fg-4); }
    52–100% 2회차 오→왼 : 중간 톤이 걷히고 최종색만 남는다
    두 구간에 같은 대칭 커브를 써 가는 속도와 오는 속도를 맞춘다.        */
 .intro {
-  --intro-dur: 2000ms;
+  --intro-dur: 2400ms;
   --intro-swipe: cubic-bezier(0.3, 0.28, 0.7, 0.72);
   position: relative;
   display: grid;
+  /* 글자 폭에 딱 맞춘다 — 안 그러면 와이퍼가 컨테이너 전체를 훑는다 */
+  width: fit-content;
+  margin-inline: auto;
 }
 .intro > span { grid-area: 1 / 1; }
 
@@ -104,4 +107,38 @@ input::placeholder { color: var(--fg-4); }
   .intro.run .t1,
   .intro.run .wiper { animation: none !important; }
   .intro.run .wiper { opacity: 0 !important; }
+}
+
+
+/* ── 검색창 플레이스홀더 — 몇 초마다 위에서 내려온다 ── */
+.ph-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.ph-wrap input { width: 100%; }
+.ph-ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ph-ghost span {
+  color: var(--fg-4);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  animation: phDrop 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+@keyframes phDrop {
+  from { transform: translateY(-90%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ph-ghost span { animation: none; }
 }
