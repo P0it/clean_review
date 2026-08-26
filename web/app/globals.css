@@ -7,6 +7,9 @@
   --line: rgb(244, 244, 245);
   --line-strong: rgb(219, 220, 223);
   --panel: rgb(247, 247, 248);
+  /* 스켈레톤은 경계선보다 진해야 로딩 중인 게 보인다 */
+  --skeleton: rgb(228, 229, 233);
+  --skeleton-hi: rgb(240, 241, 244);
   --accent: rgb(0, 102, 255);
   /* 인트로가 닦고 나면 남는 색. 큰 워드마크는 밝아도 존재감이 있다 */
   --wordmark: #b6b9c1;
@@ -26,7 +29,27 @@ input, button { font-family: inherit; }
 input::placeholder { color: var(--fg-4); }
 .wordmark { font-family: 'Wanted Sans Variable', 'Wanted Sans', Pretendard, sans-serif; }
 
-@keyframes cr-pulse { 0%, 100% { opacity: 0.35 } 50% { opacity: 0.8 } }
+@keyframes cr-pulse { 0%, 100% { opacity: 0.4 } 50% { opacity: 0.85 } }
+
+/* 스켈레톤 — 옅은 회색 위를 밝은 띠가 훑는다 */
+.skel {
+  background: var(--skeleton);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-hi) 45%,
+    var(--skeleton) 90%
+  );
+  background-size: 220% 100%;
+  animation: crShimmer 1.25s linear infinite;
+}
+@keyframes crShimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; }
+}
 @keyframes cr-sheet { from { transform: translateY(100%) } to { transform: translateY(0) } }
 .cr-pulse { animation: cr-pulse 1.4s ease-in-out infinite; }
 .cr-sheet { animation: cr-sheet 240ms cubic-bezier(0.4, 0, 0.2, 1); }

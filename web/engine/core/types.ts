@@ -18,7 +18,13 @@ export type EvidenceType =
 export interface Evidence {
   stage: 1 | 2 | 3;
   type: EvidenceType;
+  /** 진단용 전체 문장. 로그·디버깅에 쓴다. */
   detail: string;
+  /**
+   * 사용자에게 크게 보여줄 한 조각 — 플랫폼명, 걸린 표기, 태그 등.
+   * 도메인이나 지수 같은 내부 값이 아니라 사람이 알아보는 이름을 담는다.
+   */
+  subject?: string;
 }
 
 export interface Stage1Result {

@@ -11,13 +11,19 @@ interface Item {
   title: string;
   author: string;
   date: string;
+  thumb: string;
   url: string;
+}
+
+interface Reason {
+  subject: string;
+  why: string;
 }
 
 interface Verdict {
   grade: 'GREEN' | 'YELLOW' | 'RED' | null;
   score: number;
-  evidence: string[];
+  reasons: Reason[];
   confirmed: boolean;
   thumb: string;
   title: string;
@@ -455,27 +461,16 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                 <div
                   style={{
                     flex: 'none',
+                    position: 'relative',
                     width: narrow ? 72 : 104,
                     height: narrow ? 54 : 76,
-                    background: 'var(--line)',
                     overflow: 'hidden',
                     filter: dim ? 'blur(5px)' : 'none',
                     opacity: dim ? 0.5 : 1,
                     transition: 'filter 220ms cubic-bezier(0.4,0,0.2,1), opacity 220ms',
                   }}
                 >
-                  {v?.thumb && (
-                    // 네이버 이미지 서버가 리퍼러를 보고 막는다. 리퍼러를 떼고 요청한다.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={v.thumb}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    />
-                  )}
+                  <Thumb src={it.thumb || v?.thumb || ''} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
@@ -577,17 +572,29 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                       >
                         {label} · 신뢰도 {v.score}점
                       </div>
-                      {v.evidence.map((line, k) => (
-                        <div
-                          key={k}
-                          style={{
-                            fontSize: 13,
-                            lineHeight: 1.5,
-                            letterSpacing: '-0.01em',
-                            color: 'var(--fg-2)',
-                          }}
-                        >
-                          {line}
+                      {v.reasons.map((r, k) => (
+                        <div key={k}>
+                          <div
+                            style={{
+                              fontSize: 15,
+                              fontWeight: 700,
+                              letterSpacing: '-0.02em',
+                              color: 'var(--fg)',
+                            }}
+                          >
+                            {r.subject}
+                          </div>
+                          <div
+                            style={{
+                              marginTop: 2,
+                              fontSize: 12.5,
+                              lineHeight: 1.5,
+                              letterSpacing: '-0.01em',
+                              color: 'var(--fg-3)',
+                            }}
+                          >
+                            {r.why}
+                          </div>
                         </div>
                       ))}
                       <div style={{ marginTop: 3, fontSize: 11, fontWeight: 500, color: 'var(--fg-4)' }}>
@@ -718,12 +725,22 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
               {labelOf(openVerdict)} · 신뢰도 {openVerdict.score}점
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 16 }}>
-              {openVerdict.evidence.map((line, k) => (
-                <div
-                  key={k}
-                  style={{ fontSize: 14, lineHeight: 1.5, letterSpacing: '-0.01em', color: 'var(--fg-2)' }}
-                >
-                  {line}
+              {openVerdict.reasons.map((r, k) => (
+                <div key={k}>
+                  <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                    {r.subject}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: 3,
+                      fontSize: 13,
+                      lineHeight: 1.5,
+                      letterSpacing: '-0.01em',
+                      color: 'var(--fg-3)',
+                    }}
+                  >
+                    {r.why}
+                  </div>
                 </div>
               ))}
             </div>
@@ -755,25 +772,50 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   );
 }
 
+/** 이미지가 뜨기 전까지 자리를 스켈레톤으로 채운다. */
+function Thumb({ src }: { src: string }) {
+  const [loaded, setLoaded] = useState(false);
+  if (!src) return <div className="skel" style={{ width: '100%', height: '100%' }} />;
+  return (
+    <>
+      {!loaded && (
+        <div className="skel" style={{ position: 'absolute', inset: 0 }} />
+      )}
+      {/* 네이버 이미지 서버가 리퍼러를 보고 막는다. 리퍼러를 떼고 요청한다. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+          opacity: loaded ? 1 : 0,
+          transition: 'opacity 220ms',
+        }}
+      />
+    </>
+  );
+}
+
 function SkeletonRow({ narrow }: { narrow: boolean }) {
   return (
     <div style={{ borderBottom: '1px solid var(--line)' }}>
       <div style={{ display: 'flex', gap: 18, padding: '22px 0' }}>
         <div
-          className="cr-pulse"
-          style={{
-            flex: 'none',
-            width: narrow ? 72 : 104,
-            height: narrow ? 54 : 76,
-            background: 'var(--line)',
-          }}
+          className="skel"
+          style={{ flex: 'none', width: narrow ? 72 : 104, height: narrow ? 54 : 76 }}
         />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="cr-pulse" style={{ height: 16, background: 'var(--line)', maxWidth: '80%' }} />
-          <div
-            className="cr-pulse"
-            style={{ height: 14, background: 'var(--line)', marginTop: 10, maxWidth: '55%' }}
-          />
+          <div className="skel" style={{ height: 15, borderRadius: 3, maxWidth: '82%' }} />
+          <div className="skel" style={{ height: 13, borderRadius: 3, marginTop: 10, maxWidth: '58%' }} />
+          <div className="skel" style={{ height: 11, borderRadius: 3, marginTop: 12, maxWidth: '30%' }} />
         </div>
       </div>
     </div>

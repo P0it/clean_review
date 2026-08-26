@@ -52,7 +52,14 @@ function makeAdResult(id: string): AnalysisResult {
     logNo: id,
     score: 0,
     grade: 'RED',
-    evidence: [{ stage: 1, type: 'NAVER_AD', detail: '네이버 광고 — 파워컨텐츠(광고 표시)' }],
+    evidence: [
+      {
+        stage: 1,
+        type: 'NAVER_AD',
+        detail: '네이버 광고 — 파워컨텐츠(광고 표시)',
+        subject: '네이버 광고',
+      },
+    ],
     stageResults: {
       stage1: { matched: true, hardFlag: true, softHits: 0, hits: [] },
       stage2a: { hashHit: false, hits: [] },

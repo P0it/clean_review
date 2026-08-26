@@ -76,7 +76,12 @@ export function runStage1(
     const c = compact(dt);
     if (compactTags.some((t) => t === c || t.includes(c))) {
       hardFlag = true;
-      hits.push({ stage: 1, type: 'DISCLOSURE_PHRASE', detail: `협찬 표기 태그: #${dt}` });
+      hits.push({
+        stage: 1,
+        type: 'DISCLOSURE_PHRASE',
+        detail: `협찬 표기 태그: #${dt}`,
+        subject: `#${dt}`,
+      });
     }
   }
 
@@ -91,6 +96,7 @@ export function runStage1(
         stage: 1,
         type: 'PLATFORM_DOMAIN',
         detail: `협찬 배너 출처 도메인: ${m.domain} (${m.platform})`,
+        subject: m.platform,
       });
     }
   }
@@ -103,7 +109,12 @@ export function runStage1(
   for (const term of platformTerms) {
     if (term && body.includes(term)) {
       hardFlag = true;
-      hits.push({ stage: 1, type: 'PLATFORM_NAME', detail: `체험단 플랫폼 언급: "${term}"` });
+      hits.push({
+        stage: 1,
+        type: 'PLATFORM_NAME',
+        detail: `체험단 플랫폼 언급: "${term}"`,
+        subject: term,
+      });
     }
   }
 
@@ -117,6 +128,7 @@ export function runStage1(
         stage: 1,
         type: 'DISCLOSURE_PHRASE',
         detail: `대가성 표기${inTail ? '(글 하단)' : ''}: "${phrase}"`,
+        subject: `"${phrase}"`,
       });
     }
   }
@@ -126,7 +138,12 @@ export function runStage1(
     const c = compact(phrase);
     if (body.includes(c)) {
       softHits += 1;
-      hits.push({ stage: 1, type: 'DISCLOSURE_PHRASE', detail: `협찬 가능성 단서: "${phrase}"` });
+      hits.push({
+        stage: 1,
+        type: 'DISCLOSURE_PHRASE',
+        detail: `협찬 가능성 단서: "${phrase}"`,
+        subject: `"${phrase}"`,
+      });
     }
   }
 

@@ -42,6 +42,7 @@ export function computeScore(
       stage: 3,
       type: 'HYPE_FLOOD',
       detail: `긍정어 도배 정황 (도배지수 ${s3.floodingIndex.toFixed(2)})`,
+      subject: '칭찬만 반복',
     });
   }
 

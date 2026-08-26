@@ -30,6 +30,8 @@ export interface SearchItem {
   title: string;
   author: string;
   date: string;
+  /** SERP 카드에 이미 들어 있는 썸네일. 본문을 받기 전에 바로 그린다. */
+  thumb: string;
   url: string;
 }
 
@@ -125,11 +127,27 @@ export async function searchBlogs(
           .map((el) => clean(el as Element))
           .find((t) => DATE_RE.test(t)) ?? '').replace(/\.$/, '')
       : '';
+    // 카드 첫 이미지는 블로거 프로필(width=24)이라 건너뛴다.
+    const thumb =
+      Array.from(card.querySelectorAll('img'))
+        .map((im) => {
+          const el = im as Element;
+          const w = Number(el.getAttribute('width')) || 0;
+          const src =
+            el.getAttribute('src') ||
+            el.getAttribute('data-src') ||
+            el.getAttribute('data-lazy-src') ||
+            '';
+          return w === 24 ? '' : src;
+        })
+        .find((u) => u.startsWith('http')) ?? '';
+
     out.push({
       ...link,
       title,
       author,
       date,
+      thumb,
       url: `https://blog.naver.com/${link.blogId}/${link.logNo}`,
     });
   }

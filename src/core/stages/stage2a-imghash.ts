@@ -44,6 +44,7 @@ export function runStage2a(imageHashes: string[] = [], hammingThreshold = 6): St
           stage: 2,
           type: 'BANNER_HASH',
           detail: `협찬 배너/스티커 이미지 일치: ${banner.label} (거리 ${d})`,
+          subject: banner.platform,
         });
         break; // 한 이미지가 여러 배너와 매칭될 필요 없음
       }
