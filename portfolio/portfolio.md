@@ -3,7 +3,7 @@ slug: clean-review
 name: 클린리뷰
 tagline: 협찬글을 가려내고 내돈내산만 남기는 맛집 검색
 year: "2026"
-logo_bg: "#E9E4FA"
+logo_bg: "#132234"
 logo_file: ./logo.png
 stack: [TypeScript, Next.js, React, Vercel, Vitest, Chrome]
 url: https://clean-review.vercel.app
