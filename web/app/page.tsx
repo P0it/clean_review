@@ -19,8 +19,18 @@ const PLACEHOLDERS = [
   '망원 디저트',
   '서촌 한식',
   '압구정 오마카세',
+  '홍대 맛집',
+  '제주 맛집',
+  '부산 서면 맛집',
+  '광안리 횟집',
+  '전주 한옥마을 맛집',
+  '대구 동성로 맛집',
+  '강릉 카페',
+  '여수 밤바다 맛집',
+  // 한 바퀴 다 돌면 소재가 떨어진 척한다
+  '또 뭐 있지..',
 ];
-const ROTATE_MS = 2800;
+const ROTATE_MS = 2000;
 const INTRO_MS = 3000; // globals.css 의 --intro-dur 과 맞춘다 (타이머는 보험용)
 
 export default function Home() {
