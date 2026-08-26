@@ -33,12 +33,16 @@ input::placeholder { color: var(--fg-4); }
 
 
 /* ── 홈 인트로 — 워드마크를 왕복 2회 닦는다 ──
-   0–48%   1회차 왼→오 : 검정이 걷히고 중간 톤이 드러난다
-   48–52%  끝에서 짧은 정지
-   52–100% 2회차 오→왼 : 중간 톤이 걷히고 최종색만 남는다
+   0–20%    대기. 때 낀 검정을 잠깐 보여 준다 (약 600ms)
+   20–58%   1회차 왼→오 : 검정이 걷히고 중간 톤이 드러난다
+   58–62%   끝에서 짧은 정지
+   62–100%  2회차 오→왼 : 중간 톤이 걷히고 최종색만 남는다
+
+   대기를 animation-delay 로 주면 그동안 정적 상태(=최종 회색)가 보여
+   버린다. 그래서 키프레임 안에 대기 구간을 넣는다.
    두 구간에 같은 대칭 커브를 써 가는 속도와 오는 속도를 맞춘다.        */
 .intro {
-  --intro-dur: 2400ms;
+  --intro-dur: 3000ms;
   --intro-swipe: cubic-bezier(0.3, 0.28, 0.7, 0.72);
   position: relative;
   display: grid;
@@ -77,28 +81,29 @@ input::placeholder { color: var(--fg-4); }
 }
 
 @keyframes crWipe1 {
-  0% { clip-path: inset(0 0 0 0); animation-timing-function: var(--intro-swipe); }
-  48%, 100% { clip-path: inset(0 0 0 100%); }
+  0%, 20% { clip-path: inset(0 0 0 0); animation-timing-function: var(--intro-swipe); }
+  58%, 100% { clip-path: inset(0 0 0 100%); }
 }
 @keyframes crWipe2 {
-  0%, 52% { clip-path: inset(0 0 0 0); animation-timing-function: var(--intro-swipe); }
+  0%, 62% { clip-path: inset(0 0 0 0); animation-timing-function: var(--intro-swipe); }
   100% { clip-path: inset(0 100% 0 0); }
 }
 @keyframes crMoveF {
-  0% { left: -4%; animation-timing-function: var(--intro-swipe); }
-  48%, 100% { left: 101%; }
+  0%, 20% { left: -4%; animation-timing-function: var(--intro-swipe); }
+  58%, 100% { left: 101%; }
 }
 @keyframes crShowF {
-  0%, 52% { opacity: 1; }
-  52.01%, 100% { opacity: 0; }
+  0%, 19.99% { opacity: 0; }
+  20%, 62% { opacity: 1; }
+  62.01%, 100% { opacity: 0; }
 }
 @keyframes crMoveB {
-  0%, 52% { left: 101%; animation-timing-function: var(--intro-swipe); }
+  0%, 62% { left: 101%; animation-timing-function: var(--intro-swipe); }
   100% { left: -8%; }
 }
 @keyframes crShowB {
-  0%, 51.99% { opacity: 0; }
-  52%, 88% { opacity: 1; }
+  0%, 61.99% { opacity: 0; }
+  62%, 91% { opacity: 1; }
   100% { opacity: 0; }
 }
 

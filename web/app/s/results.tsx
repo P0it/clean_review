@@ -559,38 +559,38 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                   {isOpen && !narrow && v && (
                     <div
                       style={{
-                        margin: '4px 0 14px',
-                        padding: '16px 18px',
-                        background: 'var(--panel)',
-                        maxWidth: 380,
+                        margin: '12px 0 2px',
+                        paddingLeft: 14,
+                        borderLeft: '1px solid var(--line-strong)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 7,
                       }}
                     >
-                      <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em' }}>
-                        {label} · 신뢰도 {v.score}점
-                      </div>
                       <div
                         style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 6,
-                          marginTop: 12,
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          letterSpacing: '-0.01em',
+                          color: 'var(--fg)',
                         }}
                       >
-                        {v.evidence.map((line, k) => (
-                          <div
-                            key={k}
-                            style={{
-                              fontSize: 13,
-                              lineHeight: 1.5,
-                              letterSpacing: '-0.01em',
-                              color: 'var(--fg-2)',
-                            }}
-                          >
-                            {line}
-                          </div>
-                        ))}
+                        {label} · 신뢰도 {v.score}점
                       </div>
-                      <div style={{ marginTop: 14, fontSize: 11, fontWeight: 500, color: 'var(--fg-4)' }}>
+                      {v.evidence.map((line, k) => (
+                        <div
+                          key={k}
+                          style={{
+                            fontSize: 13,
+                            lineHeight: 1.5,
+                            letterSpacing: '-0.01em',
+                            color: 'var(--fg-2)',
+                          }}
+                        >
+                          {line}
+                        </div>
+                      ))}
+                      <div style={{ marginTop: 3, fontSize: 11, fontWeight: 500, color: 'var(--fg-4)' }}>
                         대가성 &lsquo;정황·추정&rsquo;일 뿐 단정이 아닙니다.
                       </div>
                     </div>
@@ -632,7 +632,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {label} · 왜?
+                    {label}
                   </button>
                 </div>
               )}

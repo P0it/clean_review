@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 // 새로고침할 때마다 재생한다. 홈은 자주 머무는 화면이 아니라 매번 봐도 괜찮다.
-const INTRO_MS = 2400;
+// 앞 20% 는 대기 구간이라 화면이 뜨고 잠시 뒤에 닦이기 시작한다.
+//
+// run 클래스를 서버에서부터 붙여 둔다. JS 로 붙이면 하이드레이션 전까지
+// 정적 상태(=최종 회색)가 보였다가 검정으로 튀는 깜빡임이 생긴다.
+// 모션을 끈 사용자는 CSS 미디어쿼리가 알아서 걸러 준다.
 
 const PLACEHOLDERS = [
   '건대 맛집',
@@ -22,13 +26,7 @@ export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [focus, setFocus] = useState(false);
-  const [intro, setIntro] = useState(false);
   const [slot, setSlot] = useState(0);
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) setIntro(true);
-  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setSlot((i) => (i + 1) % PLACEHOLDERS.length), ROTATE_MS);
@@ -55,7 +53,7 @@ export default function Home() {
 
       <div style={{ width: '100%', maxWidth: 640 }}>
         <div
-          className={`wordmark intro${intro ? ' run' : ''}`}
+          className="wordmark intro run"
           style={{
             fontWeight: 800,
             fontSize: 'clamp(30px, 4.4vw, 40px)',
