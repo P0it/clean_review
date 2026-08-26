@@ -375,12 +375,26 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                     flex: 'none',
                     width: narrow ? 72 : 104,
                     height: narrow ? 54 : 76,
-                    background: v?.thumb ? `#f4f4f5 url(${v.thumb}) center/cover` : 'var(--line)',
+                    background: 'var(--line)',
+                    overflow: 'hidden',
                     filter: dim ? 'blur(5px)' : 'none',
                     opacity: dim ? 0.5 : 1,
                     transition: 'filter 220ms cubic-bezier(0.4,0,0.2,1), opacity 220ms',
                   }}
-                />
+                >
+                  {v?.thumb && (
+                    // 네이버 이미지 서버가 리퍼러를 보고 막는다. 리퍼러를 떼고 요청한다.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={v.thumb}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  )}
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                     <div
