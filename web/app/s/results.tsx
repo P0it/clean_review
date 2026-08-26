@@ -57,6 +57,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   const [narrow, setNarrow] = useState(false);
   const [hfocus, setHfocus] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const itemsRef = useRef<Item[]>([]);
 
   useEffect(() => {
     const onResize = () => setNarrow(window.innerWidth < 640);
@@ -65,8 +66,9 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  /** 판정은 4건씩 끊어 받는다. 네이버에 한꺼번에 몰지 않는다. */
+  /** 판정을 4건씩 끊어 받아 모아서 돌려준다. 네이버에 한꺼번에 몰지 않는다. */
   const runVerdicts = useCallback(async (list: Item[], signal: AbortSignal) => {
+    const acc: Record<string, Verdict> = {};
     for (let i = 0; i < list.length; i += BATCH) {
       const got = await Promise.all(
         list.slice(i, i + BATCH).map(async (it) => {
@@ -81,15 +83,16 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
           }
         }),
       );
-      if (signal.aborted) return;
-      setVerdicts((prev) => {
-        const next = { ...prev };
-        for (const g of got) if (g) next[g[0]] = g[1];
-        return next;
-      });
+      if (signal.aborted) return acc;
+      for (const g of got) if (g) acc[g[0]] = g[1];
     }
+    return acc;
   }, []);
 
+  /**
+   * 판정까지 다 끝낸 뒤에 목록을 한 번에 붙인다.
+   * 먼저 그려 놓고 뒤늦게 흐림이 얹히면 이미 읽던 줄이 갑자기 가려진다.
+   */
   const loadPage = useCallback(
     async (start: number, signal: AbortSignal, reset: boolean) => {
       const res = await fetch(
@@ -99,16 +102,19 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
       const data = (await res.json()) as { items: Item[] };
       if (signal.aborted) return;
 
-      let fresh: Item[] = data.items ?? [];
-      setItems((prev) => {
-        const base = reset || !prev ? [] : prev;
-        const seen = new Set(base.map((x) => x.logNo));
-        fresh = fresh.filter((x) => !seen.has(x.logNo));
-        return [...base, ...fresh];
-      });
+      const base = reset ? [] : itemsRef.current;
+      const seen = new Set(base.map((x) => x.logNo));
+      const fresh = (data.items ?? []).filter((x) => !seen.has(x.logNo));
+
+      const got = await runVerdicts(fresh, signal);
+      if (signal.aborted) return;
+
+      const next = [...base, ...fresh];
+      itemsRef.current = next;
+      setVerdicts((prev) => ({ ...prev, ...got }));
+      setItems(next);
       setNextStart(start + PAGE);
       if (fresh.length === 0 || start + PAGE > MAX_START) setExhausted(true);
-      await runVerdicts(fresh, signal);
     },
     [query, sort, runVerdicts],
   );
@@ -118,6 +124,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     abort.current?.abort();
     const ac = new AbortController();
     abort.current = ac;
+    itemsRef.current = [];
     setItems(null);
     setVerdicts({});
     setRevealed({});
@@ -148,20 +155,16 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   );
 
   // 좁은 폭에서는 숫자만 남긴다. 이 줄은 어느 폭에서도 잘리면 안 된다.
-  const pending = !!items && items.some((it) => !verdicts[it.logNo]);
-
   const summary = (() => {
-    if (!items) return '검색 중…';
+    if (!items) return '협찬 여부를 확인하고 있습니다';
     if (items.length === 0) return '검색 결과가 없습니다';
     const n = items.length;
     const f = flagged.length;
-    if (pending) return narrow ? `${n}건 중 ${f}건 협찬 · 확인 중` : `${n}건 중 ${f}건에서 협찬 흔적 확인 · 확인 중`;
     if (hide) return `협찬 ${f}건을 숨겼습니다`;
     return narrow ? `${n}건 중 ${f}건 협찬` : `${n}건 중 ${f}건에서 협찬 흔적이 확인됐습니다`;
   })();
 
-  const isEmpty =
-    !!items && items.length > 0 && !pending && shown.length === 0 && !hide;
+  const isEmpty = !!items && items.length > 0 && shown.length === 0 && !hide;
 
   const go = useCallback(
     (nextQ: string, nextSort: Sort) =>
@@ -433,14 +436,13 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
           </div>
         )}
 
-        {(items ?? Array.from({ length: 6 }, () => null)).map((it, i) => {
+        {(items ?? Array.from({ length: 8 }, () => null)).map((it, i) => {
           if (!it) return <SkeletonRow key={`sk-${i}`} narrow={narrow} />;
           if (hide && labelOf(verdicts[it.logNo])) return null;
           if (!shown.includes(it)) return null;
 
           const v = verdicts[it.logNo];
           const label = labelOf(v);
-          const analyzing = !v;
           const isRevealed = !!revealed[it.logNo];
           const dim = !!label && !isRevealed;
           const isOpen = open === it.logNo;
@@ -525,12 +527,10 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                       </div>
                     </div>
 
-                    {(analyzing || (label && !dim)) && (
+                    {label && !dim && (
                       <button
-                        className={analyzing ? 'cr-pulse' : undefined}
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (analyzing) return;
                           setRevealed((p) => ({ ...p, [it.logNo]: true }));
                           setOpen(isOpen ? null : it.logNo);
                         }}
@@ -540,15 +540,15 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                           padding: '0 0 0 4px',
                           border: 0,
                           background: 'transparent',
-                          cursor: analyzing ? 'default' : 'pointer',
+                          cursor: 'pointer',
                           fontSize: 13,
                           fontWeight: 600,
                           letterSpacing: '-0.01em',
-                          color: analyzing ? 'var(--fg-4)' : 'var(--fg-3)',
+                          color: 'var(--fg-3)',
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {analyzing ? '분석 중' : label}
+                        {label}
                       </button>
                     )}
                   </div>
@@ -614,6 +614,9 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             </div>
           );
         })}
+
+        {loadingMore &&
+          Array.from({ length: 4 }, (_, i) => <SkeletonRow key={`more-${i}`} narrow={narrow} />)}
 
         {items && items.length > 0 && !exhausted && (
           <div style={{ padding: '28px 0 4px', display: 'flex', justifyContent: 'center' }}>
