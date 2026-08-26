@@ -1,0 +1,9 @@
+{
+  "id": "tech",
+  "label": "테크·전자기기",
+  "enabledByDefault": false,
+  "platforms": ["리뷰노트", "레뷰", "미블", "위블"],
+  "honestyKeywords": ["발열", "배터리 아쉬", "단점", "무게", "내구성", "AS"],
+  "hypeKeywords": ["갓성비", "무조건사세요", "역대급스펙", "필수템"],
+  "weights": { "honestyBonus": 1.5, "hypePenalty": 1.0 }
+}

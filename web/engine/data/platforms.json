@@ -1,0 +1,22 @@
+{
+  "description": "체험단/협찬 플랫폼 DB. 본문에 플랫폼명이 노출되거나(텍스트), 협찬 배너/링크가 플랫폼 도메인을 가리키면(domains) 강한 협찬 신호(hardFlag). domains 는 플랫폼이 footer 배너 이미지를 자기 도메인에 호스팅하는 점을 이용 — OCR 없이 고정밀 탐지. 한글 도메인은 HTML 에 퓨니코드(xn--)로 박히므로 그 형태로 등록한다.",
+  "platforms": [
+    { "name": "리뷰노트", "aliases": ["리뷰노트", "reviewnote", "리뷰 노트"], "domains": ["reviewnote.co.kr", "reviewnote.cloud"] },
+    { "name": "디너의여왕", "aliases": ["디너의여왕", "디너의 여왕", "디너퀸"], "domains": ["dinnerqueen.net"] },
+    { "name": "레뷰", "aliases": ["레뷰", "revu", "레뷰코퍼레이션"], "domains": ["revu.net"] },
+    { "name": "미블", "aliases": ["미블", "mible"], "domains": ["mrblog.net"] },
+    { "name": "강남맛집", "aliases": ["강남맛집체험단"], "domains": ["xn--939au0g4vj8sq.net"] },
+    { "name": "서울오빠", "aliases": ["서울오빠"] },
+    { "name": "포블로그", "aliases": ["포블로그", "4blog"] },
+    { "name": "스토리앤미디어", "aliases": ["스토리앤미디어", "스토리앤"] },
+    { "name": "체험뷰", "aliases": ["체험뷰"] },
+    { "name": "위블", "aliases": ["위블", "weble"] },
+    { "name": "놀러와체험단", "aliases": ["놀러와체험단", "놀러와 체험단"] },
+    { "name": "링블", "aliases": ["링블", "ringble"] },
+    { "name": "와블", "aliases": ["와블"] },
+    { "name": "타임뷰", "aliases": ["타임뷰"] },
+    { "name": "마녀체험단", "aliases": ["마녀체험단"] },
+    { "name": "슈퍼멤버스", "aliases": ["슈퍼멤버스", "슈퍼 멤버스", "supermembers", "super members"], "domains": ["d3i7y4ugnppb9p.cloudfront.net"] },
+    { "name": "포포몬", "aliases": ["포포몬", "popomon"], "domains": ["popomon.com"] }
+  ]
+}

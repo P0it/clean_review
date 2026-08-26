@@ -1,0 +1,17 @@
+{
+  "description": "체험단 상투구·CTA 패턴 (감점). 광고 글에 반복 등장하는 정형 문구.",
+  "markers": [
+    { "term": "오늘 소개해드릴", "weight": 1.5 },
+    { "term": "오늘 소개할", "weight": 1.5 },
+    { "term": "포스팅 마치겠습니다", "weight": 1 },
+    { "term": "포스팅을 마치겠습니다", "weight": 1 },
+    { "term": "예약은 아래", "weight": 1.5 },
+    { "term": "프로필 링크", "weight": 1.5 },
+    { "term": "자세한 내용은 아래", "weight": 1 },
+    { "term": "지금 바로", "weight": 1 },
+    { "term": "문의는", "weight": 0.5 },
+    { "term": "아래 링크", "weight": 1 },
+    { "term": "도움이 되셨길", "weight": 0.5 },
+    { "term": "긴 글 읽어주셔서", "weight": 0.5 }
+  ]
+}

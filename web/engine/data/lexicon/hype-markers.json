@@ -1,0 +1,22 @@
+{
+  "description": "과장/도배 신호어 (감점). 근거 없는 극찬·강매성 표현.",
+  "markers": [
+    { "term": "인생맛집", "weight": 2 },
+    { "term": "인생 맛집", "weight": 2 },
+    { "term": "찐맛집", "weight": 1.5 },
+    { "term": "강추", "weight": 1.5 },
+    { "term": "강력추천", "weight": 1.5 },
+    { "term": "강력 추천", "weight": 1.5 },
+    { "term": "무조건", "weight": 1 },
+    { "term": "안가면 후회", "weight": 2 },
+    { "term": "안 가면 후회", "weight": 2 },
+    { "term": "역대급", "weight": 1.5 },
+    { "term": "미쳤다", "weight": 1 },
+    { "term": "미친맛", "weight": 1.5 },
+    { "term": "찐", "weight": 0.5 },
+    { "term": "꼭 가보세요", "weight": 1.5 },
+    { "term": "필수코스", "weight": 1.5 },
+    { "term": "여기로결정", "weight": 1.5 },
+    { "term": "후회없는", "weight": 1.5 }
+  ]
+}

@@ -1,7 +1,7 @@
 // 네이버 수집 — 확장앱 offscreen.ts 가 브라우저에서 하던 일을 서버에서 한다.
 // DOM 은 linkedom 으로 만들어 shared/extract.ts 를 그대로 재사용한다.
 import { parseHTML } from 'linkedom';
-import { collectResourceUrls, collectTags } from '../../src/shared/extract';
+import { collectResourceUrls, collectTags } from '@/engine/shared/extract';
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';

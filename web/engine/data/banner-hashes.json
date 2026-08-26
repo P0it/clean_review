@@ -1,0 +1,8 @@
+{
+  "description": "알려진 협찬 배너/스티커의 perceptual hash(dHash 64bit, hex 16자리) DB. 서비스의 핵심 자산. 원격 설정으로 자기강화. 아래는 초기 placeholder — 실제 배너 수집 후 채운다.",
+  "version": 1,
+  "hashes": [
+    { "hash": "ffc3a59999a5c3ff", "label": "리뷰노트 표준 배너(예시)", "platform": "리뷰노트" },
+    { "hash": "0f1e3c78f0e1c387", "label": "디너의여왕 스티커(예시)", "platform": "디너의여왕" }
+  ]
+}

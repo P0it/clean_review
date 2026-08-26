@@ -1,0 +1,21 @@
+{
+  "description": "비판/균형 신호어 (가점). 단점·아쉬움·현실적 정보를 언급하는 솔직 리뷰 신호.",
+  "markers": [
+    { "term": "단점", "weight": 2 },
+    { "term": "아쉬운 점", "weight": 2 },
+    { "term": "아쉬웠", "weight": 1.5 },
+    { "term": "호불호", "weight": 2 },
+    { "term": "주차 불편", "weight": 1.5 },
+    { "term": "주차가 불편", "weight": 1.5 },
+    { "term": "웨이팅", "weight": 1 },
+    { "term": "대기 시간", "weight": 1 },
+    { "term": "재방문은 글쎄", "weight": 2 },
+    { "term": "다시 갈지", "weight": 1.5 },
+    { "term": "비싼 편", "weight": 1 },
+    { "term": "가성비는", "weight": 1 },
+    { "term": "개인적으로", "weight": 0.5 },
+    { "term": "솔직히", "weight": 0.5 },
+    { "term": "단, ", "weight": 0.5 },
+    { "term": "다만", "weight": 0.5 }
+  ]
+}
