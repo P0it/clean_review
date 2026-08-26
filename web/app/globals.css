@@ -8,6 +8,10 @@
   --line-strong: rgb(219, 220, 223);
   --panel: rgb(247, 247, 248);
   --accent: rgb(0, 102, 255);
+  /* 인트로가 닦고 나면 남는 색. 큰 워드마크는 밝아도 존재감이 있다 */
+  --wordmark: #b6b9c1;
+  /* 헤더의 19px 워드마크는 같은 밝기면 흐려 보여 한 단계 진하게 */
+  --wordmark-sm: #93969e;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; overflow-x: hidden; }
@@ -26,3 +30,78 @@ input::placeholder { color: var(--fg-4); }
 @keyframes cr-sheet { from { transform: translateY(100%) } to { transform: translateY(0) } }
 .cr-pulse { animation: cr-pulse 1.4s ease-in-out infinite; }
 .cr-sheet { animation: cr-sheet 240ms cubic-bezier(0.4, 0, 0.2, 1); }
+
+
+/* ── 홈 인트로 — 워드마크를 왕복 2회 닦는다 ──
+   0–48%   1회차 왼→오 : 검정이 걷히고 중간 톤이 드러난다
+   48–52%  끝에서 짧은 정지
+   52–100% 2회차 오→왼 : 중간 톤이 걷히고 최종색만 남는다
+   두 구간에 같은 대칭 커브를 써 가는 속도와 오는 속도를 맞춘다.        */
+.intro {
+  --intro-dur: 2000ms;
+  --intro-swipe: cubic-bezier(0.3, 0.28, 0.7, 0.72);
+  position: relative;
+  display: grid;
+}
+.intro > span { grid-area: 1 / 1; }
+
+.intro .t2 { color: var(--wordmark); }
+.intro .t1 { color: #63666e; clip-path: inset(0 100% 0 0); }
+.intro .t0 { color: #0b0c0e; clip-path: inset(0 0 0 100%); }
+
+.intro .wiper {
+  position: absolute; top: -16%; bottom: -16%; left: 0; width: 3px;
+  background: linear-gradient(180deg, transparent, var(--accent), transparent);
+  opacity: 0; pointer-events: none;
+}
+.intro .wiper::after {
+  content: ''; position: absolute; inset: -2px -18px -2px -2px;
+  background: linear-gradient(90deg, rgba(0, 102, 255, 0.18), transparent 72%);
+}
+.intro .wiper.back::after {
+  inset: -2px -2px -2px -18px;
+  background: linear-gradient(270deg, rgba(0, 102, 255, 0.18), transparent 72%);
+}
+
+.intro.run .t0 { animation: crWipe1 var(--intro-dur) linear forwards; }
+.intro.run .t1 { animation: crWipe2 var(--intro-dur) linear forwards; }
+/* 이동과 투명도를 따로 돌린다 — 이동은 이징을 타고, 사라지는 건 끝에서만 */
+.intro.run .fwd {
+  animation: crMoveF var(--intro-dur) linear forwards, crShowF var(--intro-dur) linear forwards;
+}
+.intro.run .back {
+  animation: crMoveB var(--intro-dur) linear forwards, crShowB var(--intro-dur) linear forwards;
+}
+
+@keyframes crWipe1 {
+  0% { clip-path: inset(0 0 0 0); animation-timing-function: var(--intro-swipe); }
+  48%, 100% { clip-path: inset(0 0 0 100%); }
+}
+@keyframes crWipe2 {
+  0%, 52% { clip-path: inset(0 0 0 0); animation-timing-function: var(--intro-swipe); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes crMoveF {
+  0% { left: -4%; animation-timing-function: var(--intro-swipe); }
+  48%, 100% { left: 101%; }
+}
+@keyframes crShowF {
+  0%, 52% { opacity: 1; }
+  52.01%, 100% { opacity: 0; }
+}
+@keyframes crMoveB {
+  0%, 52% { left: 101%; animation-timing-function: var(--intro-swipe); }
+  100% { left: -8%; }
+}
+@keyframes crShowB {
+  0%, 51.99% { opacity: 0; }
+  52%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro.run .t0,
+  .intro.run .t1,
+  .intro.run .wiper { animation: none !important; }
+  .intro.run .wiper { opacity: 0 !important; }
+}

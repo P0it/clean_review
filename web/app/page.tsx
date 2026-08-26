@@ -1,13 +1,48 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-// 메인 — 검색창 하나. 시안의 isMain 화면.
+const INTRO_MS = 2000;
+const INTRO_KEY = 'cr:intro'; // 세션당 한 번만. 검색하고 돌아올 때마다 기다리게 하지 않는다.
+
+// 메인 — 검색창 하나. 진입하면 워드마크를 두 번 닦고 검색창에 포커스를 준다.
 export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [focus, setFocus] = useState(false);
+  const [intro, setIntro] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(INTRO_KEY) === '1';
+    } catch {
+      /* 프라이빗 모드 등에서 막히면 그냥 재생한다 */
+    }
+
+    if (seen || reduced) {
+      wake();
+      return;
+    }
+
+    setIntro(true);
+    try {
+      sessionStorage.setItem(INTRO_KEY, '1');
+    } catch {
+      /* 저장 못 해도 동작에는 지장 없다 */
+    }
+    const t = setTimeout(wake, INTRO_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+  // 포커스 이벤트에만 기대지 않는다 — 창이 활성 상태가 아니면 안 올 수 있다.
+  function wake() {
+    input.current?.focus();
+    setFocus(true);
+  }
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,16 +64,21 @@ export default function Home() {
 
       <div style={{ width: '100%', maxWidth: 640 }}>
         <div
-          className="wordmark"
+          className={`wordmark intro${intro ? ' run' : ''}`}
           style={{
             fontWeight: 800,
             fontSize: 'clamp(30px, 4.4vw, 40px)',
             letterSpacing: '-0.04em',
             lineHeight: 1.1,
-            textAlign: 'center',
+            justifyItems: 'center',
           }}
         >
-          클린리뷰
+          {/* 아래에서 위로 — 최종색 / 중간 톤 / 때 낀 검정 */}
+          <span className="t2">클린리뷰</span>
+          <span className="t1" aria-hidden>클린리뷰</span>
+          <span className="t0" aria-hidden>클린리뷰</span>
+          <span className="wiper fwd" aria-hidden />
+          <span className="wiper back" aria-hidden />
         </div>
 
         <form
@@ -66,20 +106,20 @@ export default function Home() {
             stroke={focus ? 'var(--accent)' : 'var(--fg-3)'}
             strokeWidth="1.7"
             strokeLinecap="round"
-            style={{ flex: 'none' }}
+            style={{ flex: 'none', transition: 'stroke 180ms' }}
             aria-hidden
           >
             <circle cx="11" cy="11" r="6.5" />
             <path d="M16 16l4.5 4.5" />
           </svg>
           <input
+            ref={input}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setFocus(true)}
             onBlur={() => setFocus(false)}
             placeholder="건대 맛집"
             aria-label="검색어"
-            autoFocus
             style={{
               flex: 1,
               minWidth: 0,

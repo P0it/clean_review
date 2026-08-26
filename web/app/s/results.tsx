@@ -32,17 +32,22 @@ function labelOf(v: Verdict | undefined): string | null {
 }
 
 const BATCH = 4; // 네이버에 한꺼번에 몰지 않는다
+const PAGE = 30; // SERP 한 페이지
+const MAX_START = 151; // 5페이지(150건)까지만. 그 뒤는 관련도가 급격히 떨어진다
 
 export function Results({ query, sort }: { query: string; sort: Sort }) {
   const router = useRouter();
   const [q, setQ] = useState(query);
   const [items, setItems] = useState<Item[] | null>(null);
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
-  const [pending, setPending] = useState(true);
+  const [nextStart, setNextStart] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
   const [hide, setHide] = useState(false);
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState<string | null>(null);
   const [narrow, setNarrow] = useState(false);
+  const [hfocus, setHfocus] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -52,7 +57,55 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // 목록을 먼저 받아 즉시 뿌리고, 판정은 뒤따라 채운다.
+  /** 판정은 4건씩 끊어 받는다. 네이버에 한꺼번에 몰지 않는다. */
+  const runVerdicts = useCallback(async (list: Item[], signal: AbortSignal) => {
+    for (let i = 0; i < list.length; i += BATCH) {
+      const got = await Promise.all(
+        list.slice(i, i + BATCH).map(async (it) => {
+          try {
+            const r = await fetch(
+              `/api/verdict?blogId=${encodeURIComponent(it.blogId)}&logNo=${it.logNo}`,
+              { signal },
+            );
+            return [it.logNo, (await r.json()) as Verdict] as const;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      if (signal.aborted) return;
+      setVerdicts((prev) => {
+        const next = { ...prev };
+        for (const g of got) if (g) next[g[0]] = g[1];
+        return next;
+      });
+    }
+  }, []);
+
+  const loadPage = useCallback(
+    async (start: number, signal: AbortSignal, reset: boolean) => {
+      const res = await fetch(
+        `/api/search?q=${encodeURIComponent(query)}&sort=${sort}&start=${start}`,
+        { signal },
+      );
+      const data = (await res.json()) as { items: Item[] };
+      if (signal.aborted) return;
+
+      let fresh: Item[] = data.items ?? [];
+      setItems((prev) => {
+        const base = reset || !prev ? [] : prev;
+        const seen = new Set(base.map((x) => x.logNo));
+        fresh = fresh.filter((x) => !seen.has(x.logNo));
+        return [...base, ...fresh];
+      });
+      setNextStart(start + PAGE);
+      if (fresh.length === 0 || start + PAGE > MAX_START) setExhausted(true);
+      await runVerdicts(fresh, signal);
+    },
+    [query, sort, runVerdicts],
+  );
+
+  // 검색어·정렬이 바뀌면 처음부터 다시.
   useEffect(() => {
     abort.current?.abort();
     const ac = new AbortController();
@@ -61,47 +114,21 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
     setVerdicts({});
     setRevealed({});
     setOpen(null);
-    setPending(true);
-
-    (async () => {
-      try {
-        const res = await fetch(
-          `/api/search?q=${encodeURIComponent(query)}&sort=${sort}`,
-          { signal: ac.signal },
-        );
-        const data = (await res.json()) as { items: Item[] };
-        if (ac.signal.aborted) return;
-        setItems(data.items);
-
-        for (let i = 0; i < data.items.length; i += BATCH) {
-          const slice = data.items.slice(i, i + BATCH);
-          const got = await Promise.all(
-            slice.map(async (it) => {
-              try {
-                const r = await fetch(
-                  `/api/verdict?blogId=${encodeURIComponent(it.blogId)}&logNo=${it.logNo}`,
-                  { signal: ac.signal },
-                );
-                return [it.logNo, (await r.json()) as Verdict] as const;
-              } catch {
-                return null;
-              }
-            }),
-          );
-          if (ac.signal.aborted) return;
-          setVerdicts((prev) => {
-            const next = { ...prev };
-            for (const g of got) if (g) next[g[0]] = g[1];
-            return next;
-          });
-        }
-      } finally {
-        if (!ac.signal.aborted) setPending(false);
-      }
-    })();
-
+    setNextStart(1);
+    setExhausted(false);
+    void loadPage(1, ac.signal, true);
     return () => ac.abort();
-  }, [query, sort]);
+  }, [query, sort, loadPage]);
+
+  const more = async () => {
+    if (loadingMore || exhausted) return;
+    setLoadingMore(true);
+    try {
+      await loadPage(nextStart, abort.current?.signal ?? new AbortController().signal, false);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const flagged = useMemo(
     () => (items ?? []).filter((it) => labelOf(verdicts[it.logNo])),
@@ -113,6 +140,8 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
   );
 
   // 좁은 폭에서는 숫자만 남긴다. 이 줄은 어느 폭에서도 잘리면 안 된다.
+  const pending = !!items && items.some((it) => !verdicts[it.logNo]);
+
   const summary = (() => {
     if (!items) return '검색 중…';
     if (items.length === 0) return '검색 결과가 없습니다';
@@ -150,7 +179,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
         }}
       >
         <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 24, height: 64 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: narrow ? 12 : 20, height: 64 }}>
             <button
               onClick={() => router.push('/')}
               className="wordmark"
@@ -162,7 +191,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                 fontWeight: 800,
                 fontSize: 19,
                 letterSpacing: '-0.04em',
-                color: 'var(--fg)',
+                color: 'var(--wordmark-sm)',
                 flex: 'none',
               }}
             >
@@ -173,26 +202,76 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                 e.preventDefault();
                 if (q.trim()) go(q.trim(), sort);
               }}
-              style={{ flex: 1, minWidth: 0 }}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                height: 44,
+                padding: '0 6px 0 14px',
+                border: `1px solid ${hfocus ? 'var(--accent)' : 'var(--line-strong)'}`,
+                borderRadius: 9999,
+                transition: 'border-color 180ms cubic-bezier(0.4,0,0.2,1)',
+              }}
             >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={hfocus ? 'var(--accent)' : 'var(--fg-4)'}
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                style={{ flex: 'none' }}
+                aria-hidden
+              >
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="M16 16l4.5 4.5" />
+              </svg>
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                onFocus={() => setHfocus(true)}
+                onBlur={() => setHfocus(false)}
                 placeholder="건대 맛집"
                 aria-label="검색어"
                 style={{
-                  width: '100%',
+                  flex: 1,
+                  minWidth: 0,
                   border: 0,
-                  borderBottom: '1px solid var(--line-strong)',
                   outline: 'none',
                   background: 'transparent',
-                  padding: '0 0 7px',
+                  padding: 0,
                   fontSize: 15,
                   fontWeight: 500,
                   letterSpacing: '-0.01em',
                   color: 'var(--fg)',
                 }}
               />
+              {q && (
+                <button
+                  type="button"
+                  onClick={() => setQ('')}
+                  aria-label="지우기"
+                  style={{
+                    flex: 'none',
+                    width: 32,
+                    height: 32,
+                    display: 'grid',
+                    placeItems: 'center',
+                    border: 0,
+                    borderRadius: 9999,
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    color: 'var(--fg-4)',
+                    fontSize: 16,
+                    lineHeight: 1,
+                  }}
+                >
+                  ×
+                </button>
+              )}
             </form>
           </div>
 
@@ -359,7 +438,10 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
           const isOpen = open === it.logNo;
 
           return (
-            <div key={it.logNo} style={{ borderBottom: '1px solid var(--line)' }}>
+            <div
+              key={it.logNo}
+              style={{ position: 'relative', borderBottom: '1px solid var(--line)' }}
+            >
               <div
                 onClick={() => dim && setRevealed((p) => ({ ...p, [it.logNo]: true }))}
                 style={{
@@ -446,7 +528,7 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                       </div>
                     </div>
 
-                    {(label || analyzing) && (
+                    {(analyzing || (label && !dim)) && (
                       <button
                         className={analyzing ? 'cr-pulse' : undefined}
                         onClick={(e) => {
@@ -515,9 +597,86 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                   )}
                 </div>
               </div>
+
+              {dim && label && (
+                // 오른쪽 끝 라벨은 눈에 안 띈다. 흐림 위에 얹어 바로 보이게 한다.
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setRevealed((p) => ({ ...p, [it.logNo]: true }));
+                      setOpen(it.logNo);
+                    }}
+                    style={{
+                      pointerEvents: 'auto',
+                      minHeight: 36,
+                      padding: '0 16px',
+                      border: '1px solid var(--line-strong)',
+                      borderRadius: 9999,
+                      background: '#fff',
+                      cursor: 'pointer',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      letterSpacing: '-0.01em',
+                      color: 'var(--fg)',
+                      boxShadow: '0 2px 10px rgba(23,23,25,0.12)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {label} · 왜?
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
+
+        {items && items.length > 0 && !exhausted && (
+          <div style={{ padding: '28px 0 4px', display: 'flex', justifyContent: 'center' }}>
+            <button
+              onClick={more}
+              disabled={loadingMore}
+              className={loadingMore ? 'cr-pulse' : undefined}
+              style={{
+                minHeight: 44,
+                padding: '0 20px',
+                border: '1px solid var(--line-strong)',
+                borderRadius: 9999,
+                background: 'transparent',
+                cursor: loadingMore ? 'default' : 'pointer',
+                fontSize: 14,
+                fontWeight: 600,
+                letterSpacing: '-0.01em',
+                color: 'var(--fg-2)',
+              }}
+            >
+              {loadingMore ? '불러오는 중' : '더 보기'}
+            </button>
+          </div>
+        )}
+
+        {items && items.length > 0 && exhausted && (
+          <div
+            style={{
+              padding: '28px 0 0',
+              textAlign: 'center',
+              fontSize: 13,
+              fontWeight: 500,
+              color: 'var(--fg-4)',
+            }}
+          >
+            {items.length}건을 모두 확인했습니다
+          </div>
+        )}
 
         <div
           style={{
