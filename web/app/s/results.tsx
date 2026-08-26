@@ -453,7 +453,12 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
               style={{ position: 'relative', borderBottom: '1px solid var(--line)' }}
             >
               <div
-                onClick={() => dim && setRevealed((p) => ({ ...p, [it.logNo]: true }))}
+                onClick={() => {
+                  // 가려진 줄은 어디를 눌러도 결과가 같다 — 펼치고 이유까지 보여 준다.
+                  if (!dim) return;
+                  setRevealed((p) => ({ ...p, [it.logNo]: true }));
+                  setOpen(it.logNo);
+                }}
                 style={{
                   display: 'flex',
                   gap: 18,
@@ -528,28 +533,57 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
                     </div>
 
                     {label && !dim && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setRevealed((p) => ({ ...p, [it.logNo]: true }));
-                          setOpen(isOpen ? null : it.logNo);
-                        }}
+                      <div
                         style={{
                           flex: 'none',
-                          minHeight: 44,
-                          padding: '0 0 0 4px',
-                          border: 0,
-                          background: 'transparent',
-                          cursor: 'pointer',
-                          fontSize: 13,
-                          fontWeight: 600,
-                          letterSpacing: '-0.01em',
-                          color: 'var(--fg-3)',
-                          whiteSpace: 'nowrap',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          paddingLeft: 4,
                         }}
                       >
-                        {label}
-                      </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpen(isOpen ? null : it.logNo);
+                          }}
+                          style={{
+                            minHeight: 44,
+                            padding: 0,
+                            border: 0,
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            fontSize: 13,
+                            fontWeight: 600,
+                            letterSpacing: '-0.01em',
+                            color: isOpen ? 'var(--fg)' : 'var(--fg-3)',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {label}
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRevealed((p) => ({ ...p, [it.logNo]: false }));
+                            setOpen(null);
+                          }}
+                          style={{
+                            minHeight: 44,
+                            padding: 0,
+                            border: 0,
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            fontSize: 13,
+                            fontWeight: 500,
+                            letterSpacing: '-0.01em',
+                            color: 'var(--fg-4)',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          가리기
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -698,24 +732,45 @@ export function Results({ query, sort }: { query: string; sort: Sort }) {
             <div style={{ marginTop: 18, fontSize: 12, fontWeight: 500, color: 'var(--fg-4)' }}>
               글에 남아 있는 흔적을 그대로 옮겼습니다.
             </div>
-            <button
-              onClick={() => setOpen(null)}
-              style={{
-                marginTop: 24,
-                width: '100%',
-                height: 48,
-                border: 0,
-                borderRadius: 9999,
-                background: 'var(--line)',
-                cursor: 'pointer',
-                fontSize: 15,
-                fontWeight: 600,
-                letterSpacing: '-0.01em',
-                color: 'var(--fg)',
-              }}
-            >
-              닫기
-            </button>
+            <div style={{ display: 'flex', gap: 8, marginTop: 24 }}>
+              <button
+                onClick={() => {
+                  if (openItem) setRevealed((p) => ({ ...p, [openItem.logNo]: false }));
+                  setOpen(null);
+                }}
+                style={{
+                  flex: 1,
+                  height: 48,
+                  border: '1px solid var(--line-strong)',
+                  borderRadius: 9999,
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  fontSize: 15,
+                  fontWeight: 600,
+                  letterSpacing: '-0.01em',
+                  color: 'var(--fg-3)',
+                }}
+              >
+                다시 가리기
+              </button>
+              <button
+                onClick={() => setOpen(null)}
+                style={{
+                  flex: 1,
+                  height: 48,
+                  border: 0,
+                  borderRadius: 9999,
+                  background: 'var(--line)',
+                  cursor: 'pointer',
+                  fontSize: 15,
+                  fontWeight: 600,
+                  letterSpacing: '-0.01em',
+                  color: 'var(--fg)',
+                }}
+              >
+                닫기
+              </button>
+            </div>
           </div>
         </div>
       )}
