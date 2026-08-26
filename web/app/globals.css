@@ -1,0 +1,28 @@
+/* 시안(클린리뷰.dc.html) 기준. 라이트 단색 + 강조 하나. */
+:root {
+  --fg: rgb(23, 23, 25);
+  --fg-2: rgb(55, 56, 60);
+  --fg-3: rgb(112, 115, 124);
+  --fg-4: rgb(174, 176, 182);
+  --line: rgb(244, 244, 245);
+  --line-strong: rgb(219, 220, 223);
+  --panel: rgb(247, 247, 248);
+  --accent: rgb(0, 102, 255);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; overflow-x: hidden; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--fg);
+}
+a { color: var(--fg); text-decoration: none; }
+a:hover { color: var(--accent); }
+input, button { font-family: inherit; }
+input::placeholder { color: var(--fg-4); }
+.wordmark { font-family: 'Wanted Sans Variable', 'Wanted Sans', Pretendard, sans-serif; }
+
+@keyframes cr-pulse { 0%, 100% { opacity: 0.35 } 50% { opacity: 0.8 } }
+@keyframes cr-sheet { from { transform: translateY(100%) } to { transform: translateY(0) } }
+.cr-pulse { animation: cr-pulse 1.4s ease-in-out infinite; }
+.cr-sheet { animation: cr-sheet 240ms cubic-bezier(0.4, 0, 0.2, 1); }
