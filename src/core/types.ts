@@ -25,6 +25,11 @@ export interface Evidence {
    * 도메인이나 지수 같은 내부 값이 아니라 사람이 알아보는 이름을 담는다.
    */
   subject?: string;
+  /**
+   * 약한 단서. 혼자서는 판정을 못 내리는 낱말('협찬', '체험단' 같은)이라
+   * 근거로 보여 주면 안 된다. "협찬 아니고 내돈내산입니다" 에도 걸린다.
+   */
+  soft?: boolean;
 }
 
 export interface Stage1Result {

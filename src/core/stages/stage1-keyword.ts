@@ -143,6 +143,7 @@ export function runStage1(
         type: 'DISCLOSURE_PHRASE',
         detail: `협찬 가능성 단서: "${phrase}"`,
         subject: `"${phrase}"`,
+        soft: true,
       });
     }
   }

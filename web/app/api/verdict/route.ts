@@ -15,6 +15,9 @@ type Reason =
   | { kind: 'note'; subject: string; why: string };
 
 function present(e: Evidence): Reason | null {
+  // 약한 단서는 근거가 아니다. 플랫폼이 이미 확정된 글에 '협찬' 이라는
+  // 낱말이 하나 더 붙어 알약이 두 개로 보이던 문제.
+  if (e.soft) return null;
   const s = e.subject ?? '';
   switch (e.type) {
     // 체험단 업체 — 알약으로 묶어 보여 준다
