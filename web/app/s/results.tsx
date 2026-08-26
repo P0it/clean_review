@@ -650,7 +650,7 @@ function Glimmer({ text }: { text: string }) {
   return (
     <span className="glimmer" role="status" aria-label={text}>
       {Array.from(text).map((ch, i) => (
-        <span key={i} aria-hidden style={{ animationDelay: `${i * 55}ms` }}>
+        <span key={i} aria-hidden style={{ animationDelay: `${i * 85}ms` }}>
           {ch === ' ' ? '\u00A0' : ch}
         </span>
       ))}

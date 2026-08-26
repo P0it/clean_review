@@ -177,7 +177,7 @@ input::placeholder { color: var(--fg-4); }
    보여 줄 때처럼 한 글자씩 반짝이며 파도가 지나간다. */
 .glimmer > span {
   color: var(--fg-4);
-  animation: crGlimmer 1.5s ease-in-out infinite;
+  animation: crGlimmer 2.6s ease-in-out infinite;
   will-change: color;
 }
 @keyframes crGlimmer {
