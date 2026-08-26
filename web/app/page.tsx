@@ -21,17 +21,31 @@ const PLACEHOLDERS = [
   '압구정 오마카세',
 ];
 const ROTATE_MS = 2800;
+const INTRO_MS = 3000; // globals.css 의 --intro-dur 과 맞춘다 (타이머는 보험용)
 
 export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [focus, setFocus] = useState(false);
   const [slot, setSlot] = useState(0);
+  // 플레이스홀더는 워드마크를 다 닦은 뒤에 내려온다.
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setReady(true);
+      return;
+    }
+    // 정확한 시점은 아래 onAnimationEnd 가 잡는다. 이건 못 받았을 때의 보험.
+    const t = setTimeout(() => setReady(true), INTRO_MS + 200);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     const id = setInterval(() => setSlot((i) => (i + 1) % PLACEHOLDERS.length), ROTATE_MS);
     return () => clearInterval(id);
-  }, []);
+  }, [ready]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,6 +68,10 @@ export default function Home() {
       <div style={{ width: '100%', maxWidth: 640 }}>
         <div
           className="wordmark intro run"
+          // 마지막으로 끝나는 건 중간 톤을 걷어내는 crWipe2 다
+          onAnimationEnd={(e) => {
+            if (e.animationName === 'crWipe2') setReady(true);
+          }}
           style={{
             fontWeight: 800,
             fontSize: 'clamp(30px, 4.4vw, 40px)',
@@ -120,7 +138,7 @@ export default function Home() {
               }}
             />
             {/* 네이티브 placeholder 는 애니메이션이 안 되므로 겹쳐 그린다 */}
-            {!query && (
+            {ready && !query && (
               <div className="ph-ghost" aria-hidden>
                 <span key={slot}>{PLACEHOLDERS[slot]}</span>
               </div>
